@@ -217,10 +217,6 @@ function initJourney(root) {
       const drift = Math.min(1, Math.max(0, scroll.scrollTop / 600));
       if (sun) sun.style.translate = `0 ${168 * drift}px`;
       if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
-      for (const el of root.querySelectorAll('.path-reveal, .path-pin')) {
-        const rect = el.getBoundingClientRect();
-        el.classList.toggle('is-shown', rect.bottom > height * 0.08 && rect.top < height * 0.92);
-      }
     }
     let active = lessons[0];
     let best = Infinity;
@@ -239,9 +235,12 @@ function initJourney(root) {
 
   if (!scrollTimelines) {
     root.classList.add('no-scroll-timeline');
+    // Shown while the element meets the scrollport, inset 8% at the top and bottom.
+    // Leaving that band removes is-shown, so scrolling back up hides the element again.
+    // viewport is the nested ELS scroller, or the page when the document scrolls.
     const shown = new IntersectionObserver(entries => {
       for (const entry of entries) entry.target.classList.toggle('is-shown', entry.isIntersecting);
-    }, { root: viewport, threshold: 0.15 });
+    }, { root: viewport, rootMargin: '-8% 0px -8% 0px', threshold: 0 });
     root.querySelectorAll('.path-reveal, .path-pin').forEach(el => shown.observe(el));
   }
 
