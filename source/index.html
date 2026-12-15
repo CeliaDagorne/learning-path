@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ihre Lernreise · Verantwortung beim Export</title>
+  <!-- Preview page only. Do not copy this style into the ELS. Component styles live in path.css. -->
+  <style>
+    html { background: #ebebeb; }
+    body { margin: 0; }
+  </style>
+  <link rel="stylesheet" href="path.css">
+  <script defer src="path.js"></script>
+</head>
+<body>
+<!--
+  Journey block. Keep class="journey" and data-journey.
+  data-current is the lesson shown when motion is reduced, counting from 1.
+-->
+<main class="journey" data-journey data-current="1" style="--n:8" aria-labelledby="journey-titel">
+
+  <div class="path-sky">
+    <div class="path-scene" aria-hidden="true">
+      <img class="path-sun" src="assets/sun.svg" alt="">
+      <img class="path-clouds" src="assets/clouds.svg" alt="">
+      <img class="path-mountains" src="assets/mountains.svg" alt="">
+      <img class="path-city" src="assets/city.svg" alt="">
+      <img class="path-shore" src="assets/shore.svg" alt="">
+    </div>
+    <header class="path-head arrival">
+      <p class="path-eyebrow">Ihre Lernreise</p>
+      <h1 class="path-title" id="journey-titel">Verantwortung beim Export</h1>
+      <p class="path-intro">Die Lektionen bauen aufeinander auf. Am Ende stehen der Abschlusstest und Ihr Zertifikat.</p>
+    </header>
+  </div>
+
+  <div class="path-sea">
+      <div class="path-stage">
+
+        <svg class="path-route" aria-hidden="true" focusable="false">
+          <path class="path-route-top" d="M446 520.5C446 676.3 325 607.46 325 763.26C325 862.22 505 823.91 505 922.87C505 1021.83 327.12 983.52 327.12 1082.48C327.12 1181.44 502.88 1143.13 502.88 1242.09C502.88 1347.43 453.12 1306.66 453.12 1412L453 1578.5"/>
+          <path class="path-route-bottom" d="M453 1578.5C453 1680.2 404 1630.3 404 1732C404 1806.4 436 1777.6 436 1852C436 1926.4 404 1897.6 404 1972C404 2046.4 436 2017.6 436 2092C436 2166.4 404 2137.6 404 2212C404 2286.4 436 2257.6 436 2332C436 2406.4 404 2377.6 404 2452C404 2526.4 436 2497.6 436 2572C436 2733.8 420 2671.2 420 2833"/>
+        </svg>
+
+        <div class="path-shallow">
+        <h2 class="path-label path-label--hints" id="journey-hinweise">So läuft das Training ab</h2>
+        <ul class="path-hints" aria-labelledby="journey-hinweise">
+          <li class="path-item path-hint path-hint--start">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-hint-body path-reveal">
+              <span class="path-tile" aria-hidden="true"><img src="assets/icon-lernpfad.svg" alt="" width="24" height="24"></span>
+              <p class="path-hint-title">Lernpfad</p>
+              <p class="path-hint-text">Im Lernpfad finden Sie alle Lektionen auf einen Blick. Sie können diese in beliebiger Reihenfolge bearbeiten und sehen jederzeit, welche Lektionen Sie bereits abgeschlossen haben.</p>
+            </div>
+          </li>
+          <li class="path-item path-hint path-hint--end">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-hint-body path-reveal">
+              <span class="path-tile" aria-hidden="true"><img src="assets/icon-quiz.svg" alt="" width="24" height="24"></span>
+              <p class="path-hint-title">Quiz</p>
+              <p class="path-hint-text">Einige Lektionen starten mit einem freiwilligen Quiz. Wenn Sie es bestehen, gilt die Lektion bereits als abgeschlossen. Das Quiz kann nur einmal durchgeführt werden.</p>
+            </div>
+          </li>
+          <li class="path-item path-hint path-hint--start">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-hint-body path-reveal">
+              <span class="path-tile" aria-hidden="true"><img src="assets/icon-einstellungen.svg" alt="" width="24" height="24"></span>
+              <p class="path-hint-title">Einstellungen</p>
+              <p class="path-hint-text">Passen Sie Sprache und Ansicht jederzeit in den Einstellungen an.</p>
+            </div>
+          </li>
+          <li class="path-item path-hint path-hint--end">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-hint-body path-reveal">
+              <span class="path-tile" aria-hidden="true"><img src="assets/icon-kurs-verlassen.svg" alt="" width="24" height="24"></span>
+              <p class="path-hint-title">Kurs verlassen</p>
+              <p class="path-hint-text">Ihr Kursfortschritt wird beim Verlassen gespeichert. Für ein optimales Lernerlebnis absolvieren Sie das Training am besten in einem Durchgang.</p>
+            </div>
+          </li>
+        </ul>
+
+        </div>
+        <div class="path-transition" aria-hidden="true"></div>
+        <div class="path-deep">
+        <h2 class="path-label path-label--stations" id="journey-lektionen">Ihre Lektionen</h2>
+        <ol class="path-stations" aria-labelledby="journey-lektionen">
+          <!-- Loop lessons here. One li.path-station per lesson. The script reads this list once, when the page loads. -->
+          <li id="lesson-1" tabindex="-1" class="path-item path-station" style="--i:0">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/vbe02_00_02_2x.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Exportkontrolle im Überblick</p>
+                <p class="path-card-teaser">Grundlagen und zentrale Prinzipien der Exportkontrolle.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:1">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/vbe03_00_02_2x.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Exportkontrolle im Geschäftsalltag</p>
+                <p class="path-card-teaser">Relevante Situationen und Pflichten im Arbeitsalltag.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:2">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/vbe04_00_02_2x.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Arten von Exportbeschränkungen</p>
+                <p class="path-card-teaser">Typische Beschränkungen und ihre Bedeutung für Exporte.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:3">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/vbe08_00_02_2x.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Technologietransfer und Verwendungszweck</p>
+                <p class="path-card-teaser">Wann werden Technologie und Verwendungszweck kritisch?</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:4">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/vbe05_00_02_2x.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Exportkontrolle über Landesgrenzen hinaus</p>
+                <p class="path-card-teaser">Internationale Regelungen und ihre Bedeutung für Exporte.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:5">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/vbe06_00_02_2x.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Red Flags</p>
+                <p class="path-card-teaser">Typische Warnsignale und kritische Situationen.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:6">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/vbe07_00_02_2x.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Praxisfall: Ein Kundenprojekt</p>
+                <p class="path-card-teaser">Exportkontrolle am Beispiel eines Kundenprojekts.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:7">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/finaltestthumb.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Abschlusstest</p>
+                <p class="path-card-teaser">Sobald Sie alle Lektionen abgeschlossen haben, wird der Abschlusstest freigeschaltet.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:8">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/finaltestthumb.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Abschlusstest</p>
+                <p class="path-card-teaser">Sobald Sie alle Lektionen abgeschlossen haben, wird der Abschlusstest freigeschaltet.</p>
+              </div>
+            </div>
+          </li>
+          <li class="path-item path-station" style="--i:9">
+            <span class="path-pin" aria-hidden="true"></span>
+            <div class="path-card path-reveal">
+              <span class="path-thumb"><img src="assets/finaltestthumb.webp" alt="" width="56" height="56"></span>
+              <div class="path-card-text">
+                <p class="path-card-title">Abschlusstest</p>
+                <p class="path-card-teaser">Sobald Sie alle Lektionen abgeschlossen haben, wird der Abschlusstest freigeschaltet.</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <!-- Point the button href at the course. -->
+        <a class="path-start button" href="#lesson-1">Lernreise starten</a>
+        </div>
+
+        <span class="path-marker" aria-hidden="true" style="transform:translate(404px,1732px)"></span>
+      </div>
+      <img class="path-seabed" src="assets/seabed.svg" alt="" aria-hidden="true">
+  </div>
+</main>
+</body>
+</html>
