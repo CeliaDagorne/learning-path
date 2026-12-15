@@ -75,7 +75,9 @@ function connect(points, narrow) {
 const clamp = n => Math.max(0, Math.min(1, n));
 // Counts the stations already in the block, sets --n and --i, and redraws the lower path.
 // Cards added after this run are ignored.
-// It stops 40px above the button and follows the nearest scrolling ancestor.
+// On a wide screen it stops 40px above the button. On a narrow screen the
+// button sits under the last card, so the marker finishes level with it.
+// It follows the nearest scrolling ancestor.
 function initJourney(root) {
   const get = name => root.querySelector('.path-' + name);
   const stage = get('stage');
@@ -131,7 +133,10 @@ function initJourney(root) {
       : desktopCurve);
     lower.setAttribute('d', connect([joint, ...lessons.map(coords), finish], narrow));
     curve = indexCurve([upper, lower]);
-    end = Math.min(curve.last, button.offsetTop - 40);
+    const buttonY = narrow
+      ? button.offsetTop + button.offsetHeight / 2
+      : button.offsetTop - 40;
+    end = Math.min(curve.last, buttonY);
     const scrollport = viewport || document.scrollingElement;
     const height = viewport ? viewport.clientHeight : innerHeight;
     const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
