@@ -104,10 +104,7 @@ function initJourney(root) {
   }
   if (!viewport || viewport === document.body || viewport === document.documentElement) viewport = null;
   if (viewport === root) root.classList.add('is-scrollport');
-  // iPhone browsers are WebKit. They report scroll timelines as supported, then
-  // never advance them, so the whole journey stays on the first frame.
-  const appleTouch = navigator.maxTouchPoints > 0 && /Apple/.test(navigator.vendor);
-  const scrollTimelines = !appleTouch && getComputedStyle(root).getPropertyValue('--journey-scroll-timeline').trim() === 'on';
+  const scrollTimelines = getComputedStyle(root).getPropertyValue('--journey-scroll-timeline').trim() === 'on';
   if (scrollTimelines) root.classList.remove('no-scroll-timeline');
   else root.classList.add('no-scroll-timeline');
   const sun = root.querySelector('.path-sun');
@@ -115,7 +112,7 @@ function initJourney(root) {
   const scrollport = viewport || document.scrollingElement;
   // Positions in the scroll content. Scrolling does not change them.
   let curve, end, narrow, stageY = 0, journeyOffset = 0, stageHeight = 1;
-  let position, target, current, pending = false, dirty = true, rendering = false, routed = false, lastTime, renderedAt = 0;
+  let position, target, current, pending = false, dirty = true, routed = false, lastTime;
   let placed = '', drawn = '', shifted = '';
 
   function layout() {
@@ -172,36 +169,13 @@ function initJourney(root) {
     pending = true;
     requestAnimationFrame(time => {
       pending = false;
-      // A scroll on iPhone may already have painted this frame.
-      if (appleTouch && time - renderedAt < 8) {
-        if (position !== undefined && Math.abs(target - position) >= 0.5) schedule();
-        return;
-      }
       render(time);
     });
   }
 
-  // One frame reads the latest scroll position. iOS does not run that frame
-  // while a finger is down, so the scroll event paints instead, still once per frame.
-  function followScroll() {
-    if (rendering) return;
-    const now = performance.now();
-    if (appleTouch && now - renderedAt >= 8) {
-      render(now);
-      return;
-    }
-    schedule();
-  }
-
   function render(time) {
-    if (rendering) return;
-    rendering = true;
     if (dirty) layout();
-    if (!(curve.last > curve.first)) {
-      rendering = false;
-      return;
-    }
-    renderedAt = time;
+    if (!(curve.last > curve.first)) return;
     const scrollTop = scrollport.scrollTop;
     const height = viewport ? viewport.clientHeight : innerHeight;
     const maxScroll = Math.max(0, scrollport.scrollHeight - height);
@@ -252,7 +226,6 @@ function initJourney(root) {
       root.classList.add('has-route');
       routed = true;
     }
-    rendering = false;
   }
 
   if (!scrollTimelines) {
@@ -268,10 +241,10 @@ function initJourney(root) {
 
   const resize = new ResizeObserver(() => { dirty = true; schedule(); });
   [root, stage, ...items.map(item => item.el)].forEach(el => resize.observe(el));
-  // Scroll does not bubble. window covers the standalone page. The journey
-  // or a nested ELS container only reports its own scroll, including on iOS.
-  window.addEventListener('scroll', followScroll, { passive: true });
-  if (viewport) viewport.addEventListener('scroll', followScroll, { passive: true });
+  // Scroll does not bubble. window covers the document. A nested scrollport
+  // only reports its own scroll.
+  window.addEventListener('scroll', schedule, { passive: true });
+  if (viewport) viewport.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   schedule();
 }
