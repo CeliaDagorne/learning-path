@@ -233,12 +233,10 @@ function initJourney(root) {
 
   const resize = new ResizeObserver(() => { dirty = true; schedule(); });
   [root, stage, ...items.map(item => item.el)].forEach(el => resize.observe(el));
+  // Scroll does not bubble. window covers the standalone page. A nested ELS
+  // container only reports its own scroll, including on iOS.
   window.addEventListener('scroll', followScroll, { passive: true });
-  document.addEventListener('scroll', followScroll, { passive: true });
   if (viewport) viewport.addEventListener('scroll', followScroll, { passive: true });
-  window.visualViewport?.addEventListener('scroll', followScroll, { passive: true });
-  window.visualViewport?.addEventListener('resize', followScroll, { passive: true });
-  window.addEventListener('touchmove', followScroll, { passive: true });
   window.addEventListener('resize', schedule);
   schedule();
 }
