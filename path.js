@@ -61,12 +61,17 @@ function initJourney(root) {
   root.style.setProperty('--n', lessons.length);
 
   let viewport = root.parentElement;
-  while (viewport && !/auto|scroll/.test(getComputedStyle(viewport).overflowY)) {
+  while (viewport && viewport !== document.body && viewport !== document.documentElement) {
+    if (/auto|scroll/.test(getComputedStyle(viewport).overflowY)) break;
     viewport = viewport.parentElement;
   }
+  if (!viewport || viewport === document.body || viewport === document.documentElement) viewport = null;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scrollTimelines = CSS.supports('animation-timeline', 'scroll()') && CSS.supports('animation-timeline', 'view()');
+  const sun = root.querySelector('.path-sun');
+  const clouds = root.querySelector('.path-clouds');
   let curve, end, narrow;
-  let position, target, current, pending = false, dirty = true, lastTime;
+  let position, target, current, pending = false, dirty = true, rendering = false, lastTime;
 
   function layout() {
     narrow = root.clientWidth < 840;
@@ -87,6 +92,12 @@ function initJourney(root) {
       : desktopCurve);
     lower.setAttribute('d', connect([joint, ...lessons.map(coords), finish], narrow));
     curve = indexCurve([upper, lower]);
+    if (!(curve.last > curve.first)) {
+      const hidden = route.style.visibility;
+      route.style.visibility = 'visible';
+      curve = indexCurve([upper, lower]);
+      route.style.visibility = hidden;
+    }
     end = Math.min(curve.last, button.offsetTop - 40);
     const scrollport = viewport || document.scrollingElement;
     const height = viewport ? viewport.clientHeight : innerHeight;
@@ -115,9 +126,22 @@ function initJourney(root) {
     pending = true;
   }
 
+  // A phone does not run requestAnimationFrame while a finger is dragging.
+  // Updating from the scroll event itself is what keeps the marker moving.
+  function followScroll() {
+    if (rendering) return;
+    render(performance.now());
+  }
+
   function render(time) {
+    if (rendering) return;
+    rendering = true;
     pending = false;
     if (dirty) layout();
+    if (!(curve.last > curve.first)) {
+      rendering = false;
+      return;
+    }
     const scroll = viewport || document.scrollingElement;
     const height = viewport ? viewport.clientHeight : innerHeight;
     const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
@@ -140,6 +164,13 @@ function initJourney(root) {
       else schedule();
     }
     marker.style.transform = `translate(${curve.at(position)}px, ${position}px)`;
+    if (!scrollTimelines && !reduced) {
+      const span = stage.offsetHeight || 1;
+      route.style.setProperty('--journey-drawn', Math.max(0, Math.min(100, position / span * 100)) + '%');
+      const drift = Math.min(1, Math.max(0, scroll.scrollTop / 600));
+      if (sun) sun.style.translate = `0 ${168 * drift}px`;
+      if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
+    }
     let active = lessons[0];
     let best = Infinity;
     for (const lesson of lessons) {
@@ -152,11 +183,25 @@ function initJourney(root) {
       current = active.el;
     }
     root.classList.add('has-route');
+    rendering = false;
+  }
+
+  if (!scrollTimelines && !motion.matches) {
+    root.classList.add('no-scroll-timeline');
+    const shown = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.classList.toggle('is-shown', entry.isIntersecting);
+    }, { root: viewport, threshold: 0.15 });
+    root.querySelectorAll('.path-reveal, .path-pin').forEach(el => shown.observe(el));
   }
 
   const resize = new ResizeObserver(() => { dirty = true; schedule(); });
   [root, stage, ...items.map(item => item.el)].forEach(el => resize.observe(el));
-  (viewport || window).addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('scroll', followScroll, { passive: true });
+  document.addEventListener('scroll', followScroll, { passive: true });
+  if (viewport) viewport.addEventListener('scroll', followScroll, { passive: true });
+  window.visualViewport?.addEventListener('scroll', followScroll, { passive: true });
+  window.visualViewport?.addEventListener('resize', followScroll, { passive: true });
+  window.addEventListener('touchmove', followScroll, { passive: true });
   window.addEventListener('resize', schedule);
   motion.addEventListener('change', schedule);
   new MutationObserver(schedule).observe(document.documentElement, {
