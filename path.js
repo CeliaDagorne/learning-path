@@ -73,11 +73,21 @@ function connect(points, narrow) {
 }
 
 const clamp = n => Math.max(0, Math.min(1, n));
+
+// The scrollport may be the journey itself or the nearest scrolling ancestor.
+// The document scroller is handled separately, through the window.
+function findScrollport(root) {
+  let viewport = root;
+  while (viewport && viewport !== document.body && viewport !== document.documentElement) {
+    if (/auto|scroll/.test(getComputedStyle(viewport).overflowY)) break;
+    viewport = viewport.parentElement;
+  }
+  if (!viewport || viewport === document.body || viewport === document.documentElement) return null;
+  return viewport;
+}
+
 // Counts the stations already in the block, sets --n and --i, and redraws the lower path.
 // Cards added after this run are ignored.
-// On a wide screen it stops 40px above the button. On a narrow screen the
-// button sits under the last card, so the marker finishes level with it.
-// It follows the scrollport: the journey itself, or the nearest scrolling ancestor.
 function initJourney(root) {
   const get = name => root.querySelector('.path-' + name);
   const stage = get('stage');
@@ -92,17 +102,10 @@ function initJourney(root) {
   const lessons = items.filter(item => item.el.matches('.path-station'));
   const hints = items.slice(0, items.length - lessons.length);
   if (!lessons.length) return;
-  lessons.forEach(({el}, i) => {
-    el.style.setProperty('--i', i);
-  });
+  lessons.forEach(({el}, i) => el.style.setProperty('--i', i));
   root.style.setProperty('--n', lessons.length);
 
-  let viewport = root;
-  while (viewport && viewport !== document.body && viewport !== document.documentElement) {
-    if (/auto|scroll/.test(getComputedStyle(viewport).overflowY)) break;
-    viewport = viewport.parentElement;
-  }
-  if (!viewport || viewport === document.body || viewport === document.documentElement) viewport = null;
+  const viewport = findScrollport(root);
   if (viewport === root) root.classList.add('is-scrollport');
   const scrollTimelines = getComputedStyle(root).getPropertyValue('--journey-scroll-timeline').trim() === 'on';
   if (scrollTimelines) root.classList.remove('no-scroll-timeline');
@@ -115,8 +118,21 @@ function initJourney(root) {
   let position, target, current, pending = false, dirty = true, routed = false, lastTime;
   let placed = '', drawn = '', shifted = '';
 
+  function viewportHeight() {
+    return viewport ? viewport.clientHeight : innerHeight;
+  }
+
+  // Shared by the marker and by each lesson's scroll margin.
+  function scrollSpan(height) {
+    const maxScroll = Math.max(0, scrollport.scrollHeight - height);
+    const start = Math.max(0, stageY + curve.first - height / 2);
+    const stop = Math.min(maxScroll, stageY + end - height / 2);
+    return { start, stop };
+  }
+
   function layout() {
     narrow = root.clientWidth < 840;
+    // The previous nudge would otherwise be included in the pin measurement.
     for (const {pin} of items) pin.style.marginLeft = "";
     for (const item of items) {
       item.top = item.el.offsetTop;
@@ -125,19 +141,20 @@ function initJourney(root) {
     }
     const buttonTop = button.offsetTop;
     const buttonHeight = button.offsetHeight;
-    const height = viewport ? viewport.clientHeight : innerHeight;
+    const height = viewportHeight();
     const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
     const scrollTop = scrollport.scrollTop;
     stageY = scrollTop + stage.getBoundingClientRect().top - origin;
     journeyOffset = viewport === root ? 0 : scrollTop + root.getBoundingClientRect().top - origin;
     stageHeight = stage.offsetHeight || 1;
-    const maxScroll = Math.max(0, scrollport.scrollHeight - height);
     const coords = ({x, y}) => [x, y];
     const lastHint = hints.at(-1);
     const joint = narrow
       ? [lessons[0].x, (lastHint.y + lessons[0].y) / 2]
       : [453, 1578.5];
     const finish = [button.offsetLeft, buttonTop + buttonHeight / 2];
+    // Wide screens stop 40px above the button. On a narrow screen the button
+    // sits under the last card, so the marker finishes level with it.
     const buttonY = narrow ? finish[1] : buttonTop - 40;
     if (narrow) finish[0] = joint[0];
     const upperD = narrow
@@ -146,8 +163,7 @@ function initJourney(root) {
     const lowerD = connect([joint, ...lessons.map(coords), finish], narrow);
     curve = indexPath(upperD + ' ' + lowerD);
     end = Math.min(curve.last, buttonY);
-    const start = Math.max(0, stageY + curve.first - height / 2);
-    const stop = Math.min(maxScroll, stageY + end - height / 2);
+    const { start, stop } = scrollSpan(height);
     const span = Math.max(0, stop - start);
     const pathSpan = end - curve.first;
     upper.setAttribute('d', upperD);
@@ -164,6 +180,60 @@ function initJourney(root) {
     dirty = false;
   }
 
+  function scrollProgress(scrollTop, height) {
+    const { start, stop } = scrollSpan(height);
+    const fraction = stop <= start ? 1 : clamp((scrollTop - start) / (stop - start));
+    return curve.first + fraction * (end - curve.first);
+  }
+
+  // Time-based smoothing gives the same lag on 60 and 120 Hz screens.
+  function stepMarker(time) {
+    const dt = Math.min(32, time - (lastTime ?? time - 16));
+    lastTime = time;
+    position ??= target;
+    position += (target - position) * (1 - Math.exp(-dt / 110));
+    if (Math.abs(target - position) < 0.5) {
+      position = target;
+      return;
+    }
+    schedule();
+  }
+
+  function placeMarker() {
+    const transform = `translate(${curve.at(position)}px, ${position}px)`;
+    if (transform === placed) return;
+    placed = transform;
+    marker.style.transform = transform;
+  }
+
+  function paintFallback(scrollTop) {
+    const nextDrawn = Math.max(0, Math.min(100, position / stageHeight * 100)) + '%';
+    if (nextDrawn !== drawn) {
+      drawn = nextDrawn;
+      route.style.setProperty('--journey-drawn', nextDrawn);
+    }
+    // Same 600px run as the CSS parallax, from the journey's place in this scrollport.
+    const drift = Math.min(1, Math.max(0, (scrollTop - journeyOffset) / 600));
+    const shift = `0 ${168 * drift}px`;
+    if (shift === shifted) return;
+    shifted = shift;
+    if (sun) sun.style.translate = shift;
+    if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
+  }
+
+  function highlightLesson() {
+    let active = lessons[0];
+    let best = Infinity;
+    for (const lesson of lessons) {
+      const distance = Math.abs(lesson.y - position);
+      if (distance < best) { best = distance; active = lesson; }
+    }
+    if (active.el === current) return;
+    current?.classList.remove('is-current');
+    active.el.classList.add('is-current');
+    current = active.el;
+  }
+
   function schedule() {
     if (pending) return;
     pending = true;
@@ -177,75 +247,39 @@ function initJourney(root) {
     if (dirty) layout();
     if (!(curve.last > curve.first)) return;
     const scrollTop = scrollport.scrollTop;
-    const height = viewport ? viewport.clientHeight : innerHeight;
-    const maxScroll = Math.max(0, scrollport.scrollHeight - height);
-    const start = Math.max(0, stageY + curve.first - height / 2);
-    const stop = Math.min(maxScroll, stageY + end - height / 2);
-    const fraction = stop <= start ? 1 : clamp((scrollTop - start) / (stop - start));
-    target = curve.first + fraction * (end - curve.first);
-
-    // Time-based smoothing gives the same lag on 60 and 120 Hz screens.
-    const dt = Math.min(32, time - (lastTime ?? time - 16));
-    lastTime = time;
-    position ??= target;
-    position += (target - position) * (1 - Math.exp(-dt / 110));
-    if (Math.abs(target - position) < 0.5) position = target;
-    else schedule();
-    const transform = `translate(${curve.at(position)}px, ${position}px)`;
-    if (transform !== placed) {
-      placed = transform;
-      marker.style.transform = transform;
-    }
-    if (!scrollTimelines) {
-      const nextDrawn = Math.max(0, Math.min(100, position / stageHeight * 100)) + '%';
-      if (nextDrawn !== drawn) {
-        drawn = nextDrawn;
-        route.style.setProperty('--journey-drawn', nextDrawn);
-      }
-      // Same 600px run as the CSS parallax, from the journey's place in this scrollport.
-      const drift = Math.min(1, Math.max(0, (scrollTop - journeyOffset) / 600));
-      const shift = `0 ${168 * drift}px`;
-      if (shift !== shifted) {
-        shifted = shift;
-        if (sun) sun.style.translate = shift;
-        if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
-      }
-    }
-    let active = lessons[0];
-    let best = Infinity;
-    for (const lesson of lessons) {
-      const distance = Math.abs(lesson.y - position);
-      if (distance < best) { best = distance; active = lesson; }
-    }
-    if (active.el !== current) {
-      current?.classList.remove('is-current');
-      active.el.classList.add('is-current');
-      current = active.el;
-    }
+    target = scrollProgress(scrollTop, viewportHeight());
+    stepMarker(time);
+    placeMarker();
+    if (!scrollTimelines) paintFallback(scrollTop);
+    highlightLesson();
     if (!routed) {
       root.classList.add('has-route');
       routed = true;
     }
   }
 
-  if (!scrollTimelines) {
-    root.classList.add('no-scroll-timeline');
+  function watchReveals() {
+    if (scrollTimelines) return;
     // Shown while the element meets the scrollport, inset 8% at the top and bottom.
     // Leaving that band removes is-shown, so scrolling back up hides the element again.
-    // viewport is the journey, a nested ELS scroller, or null when the page scrolls.
     const shown = new IntersectionObserver(entries => {
       for (const entry of entries) entry.target.classList.toggle('is-shown', entry.isIntersecting);
     }, { root: viewport, rootMargin: '-8% 0px -8% 0px', threshold: 0 });
     root.querySelectorAll('.path-reveal, .path-pin').forEach(el => shown.observe(el));
   }
 
-  const resize = new ResizeObserver(() => { dirty = true; schedule(); });
-  [root, stage, ...items.map(item => item.el)].forEach(el => resize.observe(el));
-  // Scroll does not bubble. window covers the document. A nested scrollport
-  // only reports its own scroll.
-  window.addEventListener('scroll', schedule, { passive: true });
-  if (viewport) viewport.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
+  function listen() {
+    const resize = new ResizeObserver(() => { dirty = true; schedule(); });
+    [root, stage, ...items.map(item => item.el)].forEach(el => resize.observe(el));
+    // Scroll does not bubble. window covers the document. A nested scrollport
+    // only reports its own scroll.
+    window.addEventListener('scroll', schedule, { passive: true });
+    if (viewport) viewport.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+  }
+
+  watchReveals();
+  listen();
   schedule();
 }
 
