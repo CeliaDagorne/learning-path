@@ -214,7 +214,9 @@ function initJourney(root) {
     if (!scrollTimelines) {
       const span = stage.offsetHeight || 1;
       route.style.setProperty('--journey-drawn', Math.max(0, Math.min(100, position / span * 100)) + '%');
-      const drift = Math.min(1, Math.max(0, scroll.scrollTop / 600));
+      // Same 600px run as the CSS parallax, from when the journey meets this scrollport.
+      const journeyTop = root.getBoundingClientRect().top - origin;
+      const drift = Math.min(1, Math.max(0, -journeyTop / 600));
       if (sun) sun.style.translate = `0 ${168 * drift}px`;
       if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
     }

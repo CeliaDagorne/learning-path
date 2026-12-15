@@ -553,8 +553,8 @@
 
 /* Native scroll effects. The layout above stays readable without timelines
    or when scripts are disabled.
-   Parallax uses the first 600px of the scrollport. If the journey is not at
-   the top of the ELS panel, that motion starts too early. */
+   Sun and cloud parallax runs for 600px after the journey top meets the
+   scrollport top, whether the page or a nested panel is scrolling. */
 @keyframes journey-descend {
   from { translate: 0 0; }
   to { translate: 0 var(--travel); }
@@ -594,19 +594,25 @@
       animation-range: entry 22% exit 22%;
     }
 
+    /* The journey is the subject, so the range follows its position in whichever
+       scrollport is nearest. Descendants use that named view timeline. */
+    :scope:not(.no-scroll-timeline) {
+      view-timeline-name: --journey-parallax;
+      view-timeline-axis: block;
+    }
     /* One vertical displacement per layer. Horizontal cloud drift uses time. */
     :scope:not(.no-scroll-timeline) .path-sun {
       --travel: 168px;
       animation: journey-descend auto linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 600px;
+      animation-timeline: --journey-parallax;
+      animation-range: contain 0% contain 600px;
     }
     :scope:not(.no-scroll-timeline) .path-clouds {
       --travel: 72px;
       animation: journey-clouds var(--drift) ease-in-out infinite alternate,
                  journey-descend auto linear both;
-      animation-timeline: auto, scroll(root block);
-      animation-range: normal, 0px 600px;
+      animation-timeline: auto, --journey-parallax;
+      animation-range: normal, contain 0% contain 600px;
     }
 
     /* Each reveal follows its own box, including when scrolling back. */
