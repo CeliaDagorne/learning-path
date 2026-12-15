@@ -522,30 +522,13 @@
   :scope:not(.has-route) .path-deep  { color: #fff; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :scope *,
-  :scope *::before { transition: none !important; }
-
-  :scope .path-scene img { translate: none; animation: none; }
-  :scope .path-marker::before { animation: none; }
-
-}
-
-[data-a11y-motion="on"] :scope *,
-[data-a11y-motion="on"] :scope *::before { transition: none !important; }
-[data-a11y-motion="on"] :scope .path-scene img { translate: none; animation: none; }
-[data-a11y-motion="on"] :scope .path-marker::before { animation: none; }
-
 .path-station { scroll-margin-block-start: 40vh; }
 /* 100% shows the whole stroke. Scroll effects below animate it from 0%. */
 .path-route { clip-path: inset(0 0 max(0px, 100% - var(--journey-drawn, 100%)) 0); }
 @keyframes journey-arrive {
   from { opacity: 0; translate: 0 24px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .arrival { animation: journey-arrive 600ms ease-out; }
-}
-[data-a11y-motion="on"] .arrival { animation: none; }
+.arrival { animation: journey-arrive 600ms ease-out; }
 @container (width < 380px) {
   .path-card { flex-direction: column; align-items: flex-start; }
   .path-card-text, .path-hint-body { overflow-wrap: anywhere; }
@@ -553,7 +536,6 @@
 }
 
 /* Phones without scroll timelines. The script adds no-scroll-timeline and is-shown. */
-@media (prefers-reduced-motion: no-preference) {
   :scope.no-scroll-timeline .path-reveal {
     opacity: 0;
     translate: var(--from, 24px) 0;
@@ -568,13 +550,11 @@
     transition: scale 500ms var(--ease-enter);
   }
   :scope.no-scroll-timeline .path-pin.is-shown { scale: 1; }
-}
 
-/* Native scroll effects. The layout above stays readable without timelines,
-   with reduced motion, or when scripts are disabled.
+/* Native scroll effects. The layout above stays readable without timelines
+   or when scripts are disabled.
    Parallax uses the first 600px of the scrollport. If the journey is not at
-   the top of the ELS panel, that motion starts too early.
-   data-a11y-motion="on" stops these effects only when it is set on <html>. */
+   the top of the ELS panel, that motion starts too early. */
 @keyframes journey-descend {
   from { translate: 0 0; }
   to { translate: 0 var(--travel); }
@@ -602,25 +582,24 @@
   to { --journey-drawn: 100%; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+@supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
     /* The stroke ends 28vh below the viewport center, ahead of the marker.
        entry/exit 22% is that line (100% − 78%). It retracts on the way back. */
-    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-stage { view-timeline-name: --journey-route; }
-    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-route {
+    :scope:not(.no-scroll-timeline) .path-stage { view-timeline-name: --journey-route; }
+    :scope:not(.no-scroll-timeline) .path-route {
       animation: journey-draw linear both;
       animation-timeline: --journey-route;
       animation-range: entry 22% exit 22%;
     }
 
     /* One vertical displacement per layer. Horizontal cloud drift uses time. */
-    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-sun {
+    :scope:not(.no-scroll-timeline) .path-sun {
       --travel: 168px;
       animation: journey-descend auto linear both;
       animation-timeline: scroll(root block);
       animation-range: 0px 600px;
     }
-    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-clouds {
+    :scope:not(.no-scroll-timeline) .path-clouds {
       --travel: 72px;
       animation: journey-clouds var(--drift) ease-in-out infinite alternate,
                  journey-descend auto linear both;
@@ -629,12 +608,12 @@
     }
 
     /* Each reveal follows its own box, including when scrolling back. */
-    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-reveal {
+    :scope:not(.no-scroll-timeline) .path-reveal {
       animation: journey-reveal auto ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
-    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-pin {
+    :scope:not(.no-scroll-timeline) .path-pin {
       animation: journey-grow auto ease-out both;
       animation-timeline: view();
       animation-range: cover 6% cover 18%;
@@ -644,7 +623,7 @@
     /* The lesson heading defines the depth transition even if text wraps.
        Scope lets the ancestor use its descendant's view timeline. */
     @supports (timeline-scope: --journey-depth) and (view-timeline-name: --journey-depth) {
-      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) {
+      :scope:not(.no-scroll-timeline) {
         timeline-scope: --journey-depth;
         --journey-copy: var(--ink);
         animation: journey-ocean auto linear both, journey-ink auto linear both;
@@ -652,15 +631,14 @@
         animation-range: cover 0% cover 54%, cover 0% cover 54%;
       }
       .path-label--stations { view-timeline-name: --journey-depth; }
-      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) :is(.path-sky,.path-sea,.path-shallow,.path-transition,.path-deep) {
+      :scope:not(.no-scroll-timeline) :is(.path-sky,.path-sea,.path-shallow,.path-transition,.path-deep) {
         background: none;
       }
-      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) :is(.path-label,.path-hint-title,.path-hint-text) {
+      :scope:not(.no-scroll-timeline) :is(.path-label,.path-hint-title,.path-hint-text) {
         color: var(--journey-copy);
       }
-      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-route path { stroke: var(--journey-copy); }
-      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-hint .path-pin { background: var(--journey-copy); }
+      :scope:not(.no-scroll-timeline) .path-route path { stroke: var(--journey-copy); }
+      :scope:not(.no-scroll-timeline) .path-hint .path-pin { background: var(--journey-copy); }
     }
   }
-}
 }

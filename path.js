@@ -75,7 +75,6 @@ function connect(points, narrow) {
 const clamp = n => Math.max(0, Math.min(1, n));
 // Counts the stations already in the block, sets --n and --i, and redraws the lower path.
 // Cards added after this run are ignored.
-// With reduced motion, the marker sits on data-current, or on the first lesson.
 // It stops 40px above the button and follows the nearest scrolling ancestor.
 function initJourney(root) {
   const get = name => root.querySelector('.path-' + name);
@@ -102,7 +101,6 @@ function initJourney(root) {
     viewport = viewport.parentElement;
   }
   if (!viewport || viewport === document.body || viewport === document.documentElement) viewport = null;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   // iPhone browsers are WebKit. They report scroll timelines as supported, then
   // never advance them, so the whole journey stays on the first frame.
   const appleTouch = navigator.maxTouchPoints > 0 && /Apple/.test(navigator.vendor);
@@ -185,21 +183,16 @@ function initJourney(root) {
     const stop = Math.min(scroll.scrollHeight - height, scroll.scrollTop + top + end - height / 2);
     const fraction = stop <= start ? 1 : clamp((scroll.scrollTop - start) / (stop - start));
     target = curve.first + fraction * (end - curve.first);
-    const reduced = motion.matches || root.closest('[data-a11y-motion="on"]');
 
     // Time-based smoothing gives the same lag on 60 and 120 Hz screens.
     const dt = Math.min(32, time - (lastTime ?? time - 16));
     lastTime = time;
     position ??= target;
-    if (reduced) {
-      position = (lessons[Number(root.dataset.current) - 1] || lessons[0]).y;
-    } else {
-      position += (target - position) * (1 - Math.exp(-dt / 110));
-      if (Math.abs(target - position) < 0.5) position = target;
-      else schedule();
-    }
+    position += (target - position) * (1 - Math.exp(-dt / 110));
+    if (Math.abs(target - position) < 0.5) position = target;
+    else schedule();
     marker.style.transform = `translate(${curve.at(position)}px, ${position}px)`;
-    if (!scrollTimelines && !reduced) {
+    if (!scrollTimelines) {
       const span = stage.offsetHeight || 1;
       route.style.setProperty('--journey-drawn', Math.max(0, Math.min(100, position / span * 100)) + '%');
       const drift = Math.min(1, Math.max(0, scroll.scrollTop / 600));
@@ -225,7 +218,7 @@ function initJourney(root) {
     rendering = false;
   }
 
-  if (!scrollTimelines && !motion.matches) {
+  if (!scrollTimelines) {
     root.classList.add('no-scroll-timeline');
     const shown = new IntersectionObserver(entries => {
       for (const entry of entries) entry.target.classList.toggle('is-shown', entry.isIntersecting);
@@ -242,10 +235,6 @@ function initJourney(root) {
   window.visualViewport?.addEventListener('resize', followScroll, { passive: true });
   window.addEventListener('touchmove', followScroll, { passive: true });
   window.addEventListener('resize', schedule);
-  motion.addEventListener('change', schedule);
-  new MutationObserver(schedule).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['data-a11y-motion'], subtree: true
-  });
   schedule();
 }
 
