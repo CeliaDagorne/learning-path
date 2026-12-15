@@ -112,46 +112,53 @@ function initJourney(root) {
   else root.classList.add('no-scroll-timeline');
   const sun = root.querySelector('.path-sun');
   const clouds = root.querySelector('.path-clouds');
-  let curve, end, narrow;
-  let position, target, current, pending = false, dirty = true, rendering = false, lastTime, renderedAt = 0;
+  const scrollport = viewport || document.scrollingElement;
+  // Positions in the scroll content. Scrolling does not change them.
+  let curve, end, narrow, stageY = 0, journeyOffset = 0, stageHeight = 1;
+  let position, target, current, pending = false, dirty = true, rendering = false, routed = false, lastTime, renderedAt = 0;
+  let placed = '', drawn = '', shifted = '';
 
   function layout() {
     narrow = root.clientWidth < 840;
     for (const {pin} of items) pin.style.marginLeft = "";
     for (const item of items) {
+      item.top = item.el.offsetTop;
       item.x = item.el.offsetLeft + item.pin.offsetLeft;
-      item.y = item.el.offsetTop + item.pin.offsetTop;
+      item.y = item.top + item.pin.offsetTop;
     }
+    const buttonTop = button.offsetTop;
+    const buttonHeight = button.offsetHeight;
+    const height = viewport ? viewport.clientHeight : innerHeight;
+    const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
+    const scrollTop = scrollport.scrollTop;
+    stageY = scrollTop + stage.getBoundingClientRect().top - origin;
+    journeyOffset = viewport === root ? 0 : scrollTop + root.getBoundingClientRect().top - origin;
+    stageHeight = stage.offsetHeight || 1;
+    const maxScroll = Math.max(0, scrollport.scrollHeight - height);
     const coords = ({x, y}) => [x, y];
     const lastHint = hints.at(-1);
     const joint = narrow
       ? [lessons[0].x, (lastHint.y + lessons[0].y) / 2]
       : [453, 1578.5];
-    const finish = [button.offsetLeft, button.offsetTop + button.offsetHeight / 2];
+    const finish = [button.offsetLeft, buttonTop + buttonHeight / 2];
+    const buttonY = narrow ? finish[1] : buttonTop - 40;
     if (narrow) finish[0] = joint[0];
-    upper.setAttribute('d', narrow
+    const upperD = narrow
       ? connect([[joint[0], 16], ...hints.map(coords), joint], true)
-      : desktopCurve);
-    lower.setAttribute('d', connect([joint, ...lessons.map(coords), finish], narrow));
-    curve = indexCurve([upper, lower]);
-    const buttonY = narrow
-      ? button.offsetTop + button.offsetHeight / 2
-      : button.offsetTop - 40;
+      : desktopCurve;
+    const lowerD = connect([joint, ...lessons.map(coords), finish], narrow);
+    curve = indexPath(upperD + ' ' + lowerD);
     end = Math.min(curve.last, buttonY);
-    const scrollport = viewport || document.scrollingElement;
-    const height = viewport ? viewport.clientHeight : innerHeight;
-    const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
-    const stageY = scrollport.scrollTop + stage.getBoundingClientRect().top - origin;
-    const maxScroll = Math.max(0, scrollport.scrollHeight - height);
     const start = Math.max(0, stageY + curve.first - height / 2);
     const stop = Math.min(maxScroll, stageY + end - height / 2);
     const span = Math.max(0, stop - start);
     const pathSpan = end - curve.first;
+    upper.setAttribute('d', upperD);
+    lower.setAttribute('d', lowerD);
     for (const lesson of lessons) {
       const fraction = pathSpan <= 0 ? 1 : clamp((lesson.y - curve.first) / pathSpan);
       const aligned = start + fraction * span;
-      const margin = stageY + lesson.el.offsetTop - aligned;
-      lesson.el.style.scrollMarginBlockStart = Math.max(0, margin) + 'px';
+      lesson.el.style.scrollMarginBlockStart = Math.max(0, stageY + lesson.top - aligned) + 'px';
     }
     for (const {pin, x, y} of items) {
       pin.style.marginLeft = (curve.at(y) - x) + 'px';
@@ -195,13 +202,12 @@ function initJourney(root) {
       return;
     }
     renderedAt = time;
-    const scroll = viewport || document.scrollingElement;
+    const scrollTop = scrollport.scrollTop;
     const height = viewport ? viewport.clientHeight : innerHeight;
-    const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
-    const top = stage.getBoundingClientRect().top - origin;
-    const start = Math.max(0, scroll.scrollTop + top + curve.first - height / 2);
-    const stop = Math.min(scroll.scrollHeight - height, scroll.scrollTop + top + end - height / 2);
-    const fraction = stop <= start ? 1 : clamp((scroll.scrollTop - start) / (stop - start));
+    const maxScroll = Math.max(0, scrollport.scrollHeight - height);
+    const start = Math.max(0, stageY + curve.first - height / 2);
+    const stop = Math.min(maxScroll, stageY + end - height / 2);
+    const fraction = stop <= start ? 1 : clamp((scrollTop - start) / (stop - start));
     target = curve.first + fraction * (end - curve.first);
 
     // Time-based smoothing gives the same lag on 60 and 120 Hz screens.
@@ -211,16 +217,25 @@ function initJourney(root) {
     position += (target - position) * (1 - Math.exp(-dt / 110));
     if (Math.abs(target - position) < 0.5) position = target;
     else schedule();
-    marker.style.transform = `translate(${curve.at(position)}px, ${position}px)`;
+    const transform = `translate(${curve.at(position)}px, ${position}px)`;
+    if (transform !== placed) {
+      placed = transform;
+      marker.style.transform = transform;
+    }
     if (!scrollTimelines) {
-      const span = stage.offsetHeight || 1;
-      route.style.setProperty('--journey-drawn', Math.max(0, Math.min(100, position / span * 100)) + '%');
-      // Same 600px run as the CSS parallax. The root's own box does not move
-      // when it is the scrollport, so that case uses its scrollTop.
-      const journeyTop = viewport === root ? -scroll.scrollTop : root.getBoundingClientRect().top - origin;
-      const drift = Math.min(1, Math.max(0, -journeyTop / 600));
-      if (sun) sun.style.translate = `0 ${168 * drift}px`;
-      if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
+      const nextDrawn = Math.max(0, Math.min(100, position / stageHeight * 100)) + '%';
+      if (nextDrawn !== drawn) {
+        drawn = nextDrawn;
+        route.style.setProperty('--journey-drawn', nextDrawn);
+      }
+      // Same 600px run as the CSS parallax, from the journey's place in this scrollport.
+      const drift = Math.min(1, Math.max(0, (scrollTop - journeyOffset) / 600));
+      const shift = `0 ${168 * drift}px`;
+      if (shift !== shifted) {
+        shifted = shift;
+        if (sun) sun.style.translate = shift;
+        if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
+      }
     }
     let active = lessons[0];
     let best = Infinity;
@@ -233,7 +248,10 @@ function initJourney(root) {
       active.el.classList.add('is-current');
       current = active.el;
     }
-    root.classList.add('has-route');
+    if (!routed) {
+      root.classList.add('has-route');
+      routed = true;
+    }
     rendering = false;
   }
 
