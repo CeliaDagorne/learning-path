@@ -77,7 +77,7 @@ const clamp = n => Math.max(0, Math.min(1, n));
 // Cards added after this run are ignored.
 // On a wide screen it stops 40px above the button. On a narrow screen the
 // button sits under the last card, so the marker finishes level with it.
-// It follows the nearest scrolling ancestor.
+// It follows the scrollport: the journey itself, or the nearest scrolling ancestor.
 function initJourney(root) {
   const get = name => root.querySelector('.path-' + name);
   const stage = get('stage');
@@ -97,12 +97,13 @@ function initJourney(root) {
   });
   root.style.setProperty('--n', lessons.length);
 
-  let viewport = root.parentElement;
+  let viewport = root;
   while (viewport && viewport !== document.body && viewport !== document.documentElement) {
     if (/auto|scroll/.test(getComputedStyle(viewport).overflowY)) break;
     viewport = viewport.parentElement;
   }
   if (!viewport || viewport === document.body || viewport === document.documentElement) viewport = null;
+  if (viewport === root) root.classList.add('is-scrollport');
   // iPhone browsers are WebKit. They report scroll timelines as supported, then
   // never advance them, so the whole journey stays on the first frame.
   const appleTouch = navigator.maxTouchPoints > 0 && /Apple/.test(navigator.vendor);
@@ -214,8 +215,9 @@ function initJourney(root) {
     if (!scrollTimelines) {
       const span = stage.offsetHeight || 1;
       route.style.setProperty('--journey-drawn', Math.max(0, Math.min(100, position / span * 100)) + '%');
-      // Same 600px run as the CSS parallax, from when the journey meets this scrollport.
-      const journeyTop = root.getBoundingClientRect().top - origin;
+      // Same 600px run as the CSS parallax. The root's own box does not move
+      // when it is the scrollport, so that case uses its scrollTop.
+      const journeyTop = viewport === root ? -scroll.scrollTop : root.getBoundingClientRect().top - origin;
       const drift = Math.min(1, Math.max(0, -journeyTop / 600));
       if (sun) sun.style.translate = `0 ${168 * drift}px`;
       if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
@@ -239,7 +241,7 @@ function initJourney(root) {
     root.classList.add('no-scroll-timeline');
     // Shown while the element meets the scrollport, inset 8% at the top and bottom.
     // Leaving that band removes is-shown, so scrolling back up hides the element again.
-    // viewport is the nested ELS scroller, or the page when the document scrolls.
+    // viewport is the journey, a nested ELS scroller, or null when the page scrolls.
     const shown = new IntersectionObserver(entries => {
       for (const entry of entries) entry.target.classList.toggle('is-shown', entry.isIntersecting);
     }, { root: viewport, rootMargin: '-8% 0px -8% 0px', threshold: 0 });
@@ -248,8 +250,8 @@ function initJourney(root) {
 
   const resize = new ResizeObserver(() => { dirty = true; schedule(); });
   [root, stage, ...items.map(item => item.el)].forEach(el => resize.observe(el));
-  // Scroll does not bubble. window covers the standalone page. A nested ELS
-  // container only reports its own scroll, including on iOS.
+  // Scroll does not bubble. window covers the standalone page. The journey
+  // or a nested ELS container only reports its own scroll, including on iOS.
   window.addEventListener('scroll', followScroll, { passive: true });
   if (viewport) viewport.addEventListener('scroll', followScroll, { passive: true });
   window.addEventListener('resize', schedule);

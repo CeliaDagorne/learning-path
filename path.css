@@ -554,7 +554,7 @@
 /* Native scroll effects. The layout above stays readable without timelines
    or when scripts are disabled.
    Sun and cloud parallax runs for 600px after the journey top meets the
-   scrollport top, whether the page or a nested panel is scrolling. */
+   scrollport top. The scrollport may be the journey, a parent, or the page. */
 @keyframes journey-descend {
   from { translate: 0 0; }
   to { translate: 0 var(--travel); }
@@ -613,6 +613,16 @@
                  journey-descend auto linear both;
       animation-timeline: auto, --journey-parallax;
       animation-range: normal, contain 0% contain 600px;
+    }
+    /* When the journey is the scrollport, a view timeline on it watches the
+       parent instead. Descendants then follow the journey's own scroll. */
+    :scope:not(.no-scroll-timeline).is-scrollport .path-sun {
+      animation-timeline: scroll(nearest block);
+      animation-range: 0px 600px;
+    }
+    :scope:not(.no-scroll-timeline).is-scrollport .path-clouds {
+      animation-timeline: auto, scroll(nearest block);
+      animation-range: normal, 0px 600px;
     }
 
     /* Each reveal follows its own box, including when scrolling back. */
