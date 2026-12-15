@@ -112,7 +112,7 @@ function initJourney(root) {
   const sun = root.querySelector('.path-sun');
   const clouds = root.querySelector('.path-clouds');
   let curve, end, narrow;
-  let position, target, current, pending = false, dirty = true, rendering = false, lastTime;
+  let position, target, current, pending = false, dirty = true, rendering = false, lastTime, renderedAt = 0;
 
   function layout() {
     narrow = root.clientWidth < 840;
@@ -160,26 +160,40 @@ function initJourney(root) {
   }
 
   function schedule() {
-    if (!pending) requestAnimationFrame(render);
+    if (pending) return;
     pending = true;
+    requestAnimationFrame(time => {
+      pending = false;
+      // A scroll on iPhone may already have painted this frame.
+      if (appleTouch && time - renderedAt < 8) {
+        if (position !== undefined && Math.abs(target - position) >= 0.5) schedule();
+        return;
+      }
+      render(time);
+    });
   }
 
-  // A phone does not run requestAnimationFrame while a finger is dragging.
-  // Updating from the scroll event itself is what keeps the marker moving.
+  // One frame reads the latest scroll position. iOS does not run that frame
+  // while a finger is down, so the scroll event paints instead, still once per frame.
   function followScroll() {
     if (rendering) return;
-    render(performance.now());
+    const now = performance.now();
+    if (appleTouch && now - renderedAt >= 8) {
+      render(now);
+      return;
+    }
+    schedule();
   }
 
   function render(time) {
     if (rendering) return;
     rendering = true;
-    pending = false;
     if (dirty) layout();
     if (!(curve.last > curve.first)) {
       rendering = false;
       return;
     }
+    renderedAt = time;
     const scroll = viewport || document.scrollingElement;
     const height = viewport ? viewport.clientHeight : innerHeight;
     const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
