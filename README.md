@@ -18,13 +18,15 @@ The layout is responsive using container queries, with a breakpoint at 840px.
 
 ## JavaScript
 
-I kept JavaScript for the parts that couldn't be reliably handled with CSS alone.
+Most of the animations are handled in CSS. JavaScript is used where we need to calculate positions based on the actual content or keep track of the marker's position.
 
-- **SVG path generation** — the path is calculated from the actual positions of the waypoints, allowing for different lesson counts and content heights on mobile.
-- **Marker movement** — CSS `offset-path` follows the distance along a curve, whereas the marker needs to follow the vertical scroll position with a slight inertia.
-- **Active lesson** — determined by the waypoint closest to the marker.
+- **Generating the SVG path** — CSS can animate an existing path, but it can't automatically draw a curve connecting elements based on their actual positions. Since the number of lessons and their positions can change, the path needs to be calculated dynamically.
 
-JavaScript also provides a fallback for browsers without support for CSS scroll-driven animations.
+- **Moving the marker** — CSS `offset-path` moves an element based on the distance travelled along a curve. Here, we need the marker to follow the vertical scroll position, regardless of how much the path curves. JavaScript also allows the marker to smoothly catch up when scrolling stops.
+
+- **Highlighting the active lesson** — the active card depends on which lesson is closest to the marker. Since the marker moves with a slight delay, its position doesn't always match the scroll position.
+
+JavaScript also provides a fallback for browsers that don't support CSS scroll-driven animations.
 
 ## ELS integration
 
