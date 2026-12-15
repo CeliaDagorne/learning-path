@@ -88,6 +88,21 @@ function initJourney(root) {
     lower.setAttribute('d', connect([joint, ...lessons.map(coords), finish], narrow));
     curve = indexCurve([upper, lower]);
     end = Math.min(curve.last, button.offsetTop - 40);
+    const scrollport = viewport || document.scrollingElement;
+    const height = viewport ? viewport.clientHeight : innerHeight;
+    const origin = viewport ? viewport.getBoundingClientRect().top + viewport.clientTop : 0;
+    const stageY = scrollport.scrollTop + stage.getBoundingClientRect().top - origin;
+    const maxScroll = Math.max(0, scrollport.scrollHeight - height);
+    const start = Math.max(0, stageY + curve.first - height / 2);
+    const stop = Math.min(maxScroll, stageY + end - height / 2);
+    const span = Math.max(0, stop - start);
+    const pathSpan = end - curve.first;
+    for (const lesson of lessons) {
+      const fraction = pathSpan <= 0 ? 1 : clamp((lesson.y - curve.first) / pathSpan);
+      const aligned = start + fraction * span;
+      const margin = stageY + lesson.el.offsetTop - aligned;
+      lesson.el.style.scrollMarginBlockStart = Math.max(0, margin) + 'px';
+    }
     for (const {pin, x, y} of items) {
       pin.style.marginLeft = (curve.at(y) - x) + 'px';
     }
