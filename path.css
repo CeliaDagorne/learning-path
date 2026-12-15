@@ -583,6 +583,8 @@
 }
 
 @supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    /* path.js reads this. Native scroll animations below belong to the same test. */
+    :scope { --journey-scroll-timeline: on; }
     /* The stroke ends 28vh below the viewport center, ahead of the marker.
        entry/exit 22% is that line (100% − 78%). It retracts on the way back. */
     :scope:not(.no-scroll-timeline) .path-stage { view-timeline-name: --journey-route; }

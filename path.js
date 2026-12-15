@@ -106,7 +106,7 @@ function initJourney(root) {
   // iPhone browsers are WebKit. They report scroll timelines as supported, then
   // never advance them, so the whole journey stays on the first frame.
   const appleTouch = navigator.maxTouchPoints > 0 && /Apple/.test(navigator.vendor);
-  const scrollTimelines = !appleTouch && CSS.supports('animation-timeline', 'scroll()') && CSS.supports('animation-timeline', 'view()');
+  const scrollTimelines = !appleTouch && getComputedStyle(root).getPropertyValue('--journey-scroll-timeline').trim() === 'on';
   if (scrollTimelines) root.classList.remove('no-scroll-timeline');
   else root.classList.add('no-scroll-timeline');
   const sun = root.querySelector('.path-sun');
