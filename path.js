@@ -1,18 +1,50 @@
 // The SVG runs downwards throughout. Cache x by vertical position on resize
 // so scrolling never needs a live SVG geometry query.
-function indexCurve(paths) {
+// The curve is sampled from the path text. Safari returns a zero length for
+// getTotalLength() until the SVG has been painted, which left the marker still.
+function indexPath(d) {
+  const tokens = d.match(/[MLC]|-?\d*\.?\d+/g) || [];
   const x = [];
-  let previous;
-  for (const path of paths) {
-    const length = path.getTotalLength();
-    for (let i = 0; i <= Math.ceil(length); i += 1) {
-      const point = path.getPointAtLength(Math.min(i, length));
-      previous ??= point;
-      for (let y = Math.ceil(previous.y); y <= point.y; y++) {
-        const t = (y - previous.y) / (point.y - previous.y || 1);
-        x[y] = previous.x + t * (point.x - previous.x);
+  let i = 0, cx = 0, cy = 0;
+  const fill = samples => {
+    let previous = samples[0];
+    for (const point of samples) {
+      const y0 = Math.ceil(Math.min(previous[1], point[1]));
+      const y1 = Math.floor(Math.max(previous[1], point[1]));
+      for (let y = y0; y <= y1; y++) {
+        const t = (y - previous[1]) / (point[1] - previous[1] || 1);
+        x[y] = previous[0] + t * (point[0] - previous[0]);
       }
       previous = point;
+    }
+  };
+  const cubic = (x1, y1, x2, y2, x3, y3) => {
+    const samples = [[cx, cy]];
+    const steps = Math.max(8, Math.ceil(Math.hypot(x3 - cx, y3 - cy)));
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      const u = 1 - t;
+      samples.push([
+        u*u*u*cx + 3*u*u*t*x1 + 3*u*t*t*x2 + t*t*t*x3,
+        u*u*u*cy + 3*u*u*t*y1 + 3*u*t*t*y2 + t*t*t*y3
+      ]);
+    }
+    fill(samples);
+    cx = x3;
+    cy = y3;
+  };
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    if (cmd === 'M') { cx = +tokens[i++]; cy = +tokens[i++]; }
+    else if (cmd === 'L') {
+      const nx = +tokens[i++], ny = +tokens[i++];
+      fill([[cx, cy], [nx, ny]]);
+      cx = nx;
+      cy = ny;
+    } else if (cmd === 'C') {
+      while (tokens[i] && !/[MLC]/.test(tokens[i])) {
+        cubic(+tokens[i++], +tokens[i++], +tokens[i++], +tokens[i++], +tokens[i++], +tokens[i++]);
+      }
     }
   }
   const first = x.findIndex(Number.isFinite);
@@ -22,6 +54,10 @@ function indexCurve(paths) {
     const a = Math.floor(pos);
     return x[a] + (x[Math.ceil(pos)] - x[a]) * (pos - a);
   }};
+}
+
+function indexCurve(paths) {
+  return indexPath(paths.map(path => path.getAttribute('d')).join(' '));
 }
 
 function connect(points, narrow) {
@@ -67,7 +103,12 @@ function initJourney(root) {
   }
   if (!viewport || viewport === document.body || viewport === document.documentElement) viewport = null;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const scrollTimelines = CSS.supports('animation-timeline', 'scroll()') && CSS.supports('animation-timeline', 'view()');
+  // iPhone browsers are WebKit. They report scroll timelines as supported, then
+  // never advance them, so the whole journey stays on the first frame.
+  const appleTouch = navigator.maxTouchPoints > 0 && /Apple/.test(navigator.vendor);
+  const scrollTimelines = !appleTouch && CSS.supports('animation-timeline', 'scroll()') && CSS.supports('animation-timeline', 'view()');
+  if (scrollTimelines) root.classList.remove('no-scroll-timeline');
+  else root.classList.add('no-scroll-timeline');
   const sun = root.querySelector('.path-sun');
   const clouds = root.querySelector('.path-clouds');
   let curve, end, narrow;
@@ -92,12 +133,6 @@ function initJourney(root) {
       : desktopCurve);
     lower.setAttribute('d', connect([joint, ...lessons.map(coords), finish], narrow));
     curve = indexCurve([upper, lower]);
-    if (!(curve.last > curve.first)) {
-      const hidden = route.style.visibility;
-      route.style.visibility = 'visible';
-      curve = indexCurve([upper, lower]);
-      route.style.visibility = hidden;
-    }
     end = Math.min(curve.last, button.offsetTop - 40);
     const scrollport = viewport || document.scrollingElement;
     const height = viewport ? viewport.clientHeight : innerHeight;
@@ -170,6 +205,10 @@ function initJourney(root) {
       const drift = Math.min(1, Math.max(0, scroll.scrollTop / 600));
       if (sun) sun.style.translate = `0 ${168 * drift}px`;
       if (clouds) clouds.style.translate = `0 ${72 * drift}px`;
+      for (const el of root.querySelectorAll('.path-reveal, .path-pin')) {
+        const rect = el.getBoundingClientRect();
+        el.classList.toggle('is-shown', rect.bottom > height * 0.08 && rect.top < height * 0.92);
+      }
     }
     let active = lessons[0];
     let best = Infinity;

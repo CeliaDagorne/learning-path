@@ -606,21 +606,21 @@
   @supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
     /* The stroke ends 28vh below the viewport center, ahead of the marker.
        entry/exit 22% is that line (100% − 78%). It retracts on the way back. */
-    html:not([data-a11y-motion="on"]) :scope .path-stage { view-timeline-name: --journey-route; }
-    html:not([data-a11y-motion="on"]) :scope .path-route {
+    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-stage { view-timeline-name: --journey-route; }
+    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-route {
       animation: journey-draw linear both;
       animation-timeline: --journey-route;
       animation-range: entry 22% exit 22%;
     }
 
     /* One vertical displacement per layer. Horizontal cloud drift uses time. */
-    html:not([data-a11y-motion="on"]) :scope .path-sun {
+    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-sun {
       --travel: 168px;
       animation: journey-descend auto linear both;
       animation-timeline: scroll(root block);
       animation-range: 0px 600px;
     }
-    html:not([data-a11y-motion="on"]) :scope .path-clouds {
+    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-clouds {
       --travel: 72px;
       animation: journey-clouds var(--drift) ease-in-out infinite alternate,
                  journey-descend auto linear both;
@@ -629,12 +629,12 @@
     }
 
     /* Each reveal follows its own box, including when scrolling back. */
-    html:not([data-a11y-motion="on"]) :scope .path-reveal {
+    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-reveal {
       animation: journey-reveal auto ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
-    html:not([data-a11y-motion="on"]) :scope .path-pin {
+    html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-pin {
       animation: journey-grow auto ease-out both;
       animation-timeline: view();
       animation-range: cover 6% cover 18%;
@@ -644,7 +644,7 @@
     /* The lesson heading defines the depth transition even if text wraps.
        Scope lets the ancestor use its descendant's view timeline. */
     @supports (timeline-scope: --journey-depth) and (view-timeline-name: --journey-depth) {
-      html:not([data-a11y-motion="on"]) :scope {
+      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) {
         timeline-scope: --journey-depth;
         --journey-copy: var(--ink);
         animation: journey-ocean auto linear both, journey-ink auto linear both;
@@ -652,14 +652,14 @@
         animation-range: cover 0% cover 54%, cover 0% cover 54%;
       }
       .path-label--stations { view-timeline-name: --journey-depth; }
-      html:not([data-a11y-motion="on"]) :scope :is(.path-sky,.path-sea,.path-shallow,.path-transition,.path-deep) {
+      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) :is(.path-sky,.path-sea,.path-shallow,.path-transition,.path-deep) {
         background: none;
       }
-      html:not([data-a11y-motion="on"]) :scope :is(.path-label,.path-hint-title,.path-hint-text) {
+      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) :is(.path-label,.path-hint-title,.path-hint-text) {
         color: var(--journey-copy);
       }
-      html:not([data-a11y-motion="on"]) :scope .path-route path { stroke: var(--journey-copy); }
-      html:not([data-a11y-motion="on"]) :scope .path-hint .path-pin { background: var(--journey-copy); }
+      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-route path { stroke: var(--journey-copy); }
+      html:not([data-a11y-motion="on"]) :scope:not(.no-scroll-timeline) .path-hint .path-pin { background: var(--journey-copy); }
     }
   }
 }
