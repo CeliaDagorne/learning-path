@@ -1,31 +1,36 @@
 # Learning path
 
-The component is the `<main class="journey">` block, plus `path.css`, `path.js`, and `assets/`. `path.css` styles only the inside of `.journey`. The font is named Journey Inter so it does not merge with an Inter already on the host page.
+[Live demo](https://learning-path-test.vercel.app/)
 
-## What to change
+The component consists of the `.journey` block in `index.html`, `path.css`, `path.js` and the `assets` folder. No external dependencies.
 
-- Keep `class="journey"` and `data-journey`.
-- Point the final button `href` at the course.
-- Loop lessons as `li.path-station` inside `.path-stations`. The script reads that list once, when the page loads. Cards inserted later are ignored.
-- There are four fixed hints. The lesson count is not fixed. The script sets `--n` and `--i` and redraws the lower path from the measured cards. The SVG in the HTML is only the picture shown before the script runs.
-- On a wide screen the stage is 840px and cards alternate left and right, 120px apart. Under 840px the cards flow. A long translation can overflow that 120px step.
-- Parallax uses the first 600px of the scrollport. If the journey is not at the top of the ELS panel, that motion starts too early.
-- The marker follows the nearest scrolling ancestor. CSS scroll timelines use that same scrollport.
+## CSS
 
-## What CSS does
+Most animations use native CSS scroll-driven animations (`scroll()` and `view()`).
 
-Scroll-driven animations cover everything that can follow the scroll position directly:
+- Sun and cloud parallax
+- Progressive reveal of cards and waypoints
+- SVG path drawing
+- Background and text colour transitions
+- Marker pulse and card highlighting styles
 
-- Parallax of the sky, plus a slow sideways drift of the clouds.
-- Reveal of hints, cards, and pins. These play backwards when scrolling up.
-- Highlight and zoom of the lesson near the centre of the viewport.
-- Sea colour and text colour, tied to the lesson heading.
-- The dotted stroke. It is a `clip-path` on `--journey-drawn`, driven by the stage’s view timeline. The visible end sits about 28vh below the viewport centre and retracts on the way back. Without scroll timelines, the whole path stays visible.
+The layout is responsive using container queries, with a breakpoint at 840px.
 
-On a wide screen the card positions are CSS too. `--i` is the lesson index, starting at 0, and each card sits 120px below the previous one, alternating left and right. `--n` is how many lessons there are. Past the sixth, the sea, the stage, and the button grow by 120px per extra lesson. The script only writes those two numbers. It does not place the cards.
+## JavaScript
 
-## What stays in JavaScript, and why
+I kept JavaScript for the parts that couldn't be reliably handled with CSS alone.
 
-`path.js` measures the pins, builds the curve, and moves the orange marker.
+- **SVG path generation** — the path is calculated from the actual positions of the waypoints, allowing for different lesson counts and content heights on mobile.
+- **Marker movement** — CSS `offset-path` follows the distance along a curve, whereas the marker needs to follow the vertical scroll position with a slight inertia.
+- **Active lesson** — determined by the waypoint closest to the marker.
 
-**The marker has to stay on the real curve, at the vertical centre of the screen, with a short lag.** CSS `offset-path` moves by distance along the path, not by vertical position, so the dot would drift off the centre line. It also has no inertia, and a frozen path misses the cards when the text wraps, the user zooms, or the layout goes narrow. The script rebuilds the lower path from the measured cards and eases the marker over 110ms.
+JavaScript also provides a fallback for browsers without support for CSS scroll-driven animations.
+
+## ELS integration
+
+- Keep the `.journey` class and `data-journey` attribute on the root element.
+- The component supports internal scrolling within a fixed-height container.
+- The four introductory steps are fixed. Lessons can be generated dynamically by looping over `li.path-station` inside `.path-stations`.
+- The script automatically calculates the lesson count on initialization and redraws the path on resize. Lessons must be rendered before initialization.
+- Replace the placeholder links on the lesson cards and the final CTA with the corresponding ELS navigation.
+- On desktop, lessons are spaced 120px apart. Keep this in mind for longer translations.
