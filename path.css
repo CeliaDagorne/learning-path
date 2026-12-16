@@ -647,7 +647,13 @@
     :scope .path-station {
       timeline-scope: --journey-pin;
     }
-    :scope .path-station .path-pin { view-timeline-name: --journey-pin; }
+    /* The ring and the curve share one pen, just below the centre of the scrollport.
+       A curve finishes as its far pin reaches that line, so the ring starts there too. */
+    :scope .path-station .path-pin {
+      view-timeline-name: --journey-pin;
+      animation-timeline: view(block calc(50% + var(--lead)) calc(50% - var(--lead)));
+      animation-range: cover 0% cover 100%;
+    }
     :scope .path-station .path-card,
     :scope .path-station .path-pin::after {
       animation-timeline: --journey-pin;
@@ -696,6 +702,10 @@
   }
 }
 
+.path-station:has(.path-card:focus-visible) .path-pin {
+  animation: none;
+  scale: 1;
+}
 .path-station:has(.path-card:focus-visible) .path-pin::after {
   animation: none;
   opacity: 1;
