@@ -168,6 +168,7 @@
   --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,44,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,32,38,32,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --swing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,188,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,176,38,176,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='333' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --bridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,111,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,99,38,99,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='222' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --approach: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8,-6,134,112' preserveAspectRatio='none'%3E%3Cpath d='M118.4,0C118.4,59.6,-2.6,33.3,0,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='333' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,40,112' preserveAspectRatio='none'%3E%3Cpath d='M14,0C23,33,23,67,14,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --gap: 32px;
   --dots: 11px;
@@ -336,6 +337,21 @@
 .path-hint:last-child::before {
   -webkit-mask-image: var(--bridge);
   mask-image: var(--bridge);
+}
+.path-hint:first-child { --in-run: 262px; }
+.path-hint:first-child::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  width: 134px;
+  height: calc(var(--in-run) * 112 / 100);
+  top: calc(var(--pin-top) - var(--in-run) * 106 / 100);
+  left: calc(var(--anchor-x) - 8px);
+  background: currentColor;
+  -webkit-mask: var(--approach) 0 0 / 100% 100% no-repeat;
+  mask: var(--approach) 0 0 / 100% 100% no-repeat;
+  mask-mode: alpha;
 }
 .path-hint-body {
   position: relative;
@@ -577,6 +593,14 @@
     -webkit-mask-image: var(--wave);
     mask-image: var(--wave);
   }
+  .path-hint:first-child { --in-run: 80px; }
+  .path-hint:first-child::after {
+    left: var(--anchor-x);
+    width: 40px;
+    margin-left: -20px;
+    -webkit-mask-image: var(--wave);
+    mask-image: var(--wave);
+  }
   .path-hint:last-child {
     --span: calc(40px + var(--transition) + 8px);
     --next-pin-top: calc(var(--label-block) + var(--station-pin));
@@ -691,7 +715,8 @@
 
     /* The pen sits just below the centre of the scrollport. A segment finishes
        as its far pin reaches that line, so only a short piece shows past the active lesson. */
-    :scope .path-item::before {
+    :scope .path-item::before,
+    :scope .path-hint:first-child::after {
       animation: journey-segment-y linear both;
       animation-timeline: view(block calc(50% + var(--lead)) calc(50% - var(--lead)));
       animation-range: cover 0% cover 100%;
