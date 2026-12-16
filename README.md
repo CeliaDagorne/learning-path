@@ -4,7 +4,7 @@ CSS-only version of the journey. ELS does not run page-level JavaScript, so the 
 
 ## Path
 
-Each hint and each lesson draws one dotted segment with `::before` and `::after`. The segment is as long as that item, so the pieces still meet when a card wraps onto more lines. Adding or removing a lesson is only a change to its `li` in `.path-stations`.
+Each hint and each lesson draws one dotted curve with `::before`, from its pin to the next. The curve is as long as that item, so the pieces still meet when a card wraps onto more lines. Adding or removing a lesson is only a change to its `li` in `.path-stations`.
 
 As the journey scrolls, each segment draws in. A small orange dot fades in beside the lesson in view. The same dot appears when that lesson’s link is focused from the keyboard.
 

@@ -163,8 +163,8 @@
   --lane: 312px;
   --pin-out: 36px;
   --weave: 32px;
-  --col-a: calc(var(--lane) + var(--pin-out));
-  --col-b: calc(var(--col-a) + var(--weave));
+  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C0 62 32 38 32 100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 100' preserveAspectRatio='none'%3E%3Cpath d='M14 0C23 33 23 67 14 100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --gap: 32px;
   --dots: 11px;
   --transition: 88px;
@@ -218,8 +218,8 @@
 
 .path-hints { --gap: 36px; }
 
-/* The segment is as tall as this item, so wrapped text still meets the next pin.
-   ::before is the vertical run. ::after is the short step across to the next column. */
+/* One curve per item, from this pin to the next. Its height follows the item,
+   so a taller card still meets the next pin. */
 .path-item {
   --span: var(--gap);
   --next-pin-top: var(--pin-top);
@@ -233,92 +233,46 @@
 .path-item:nth-child(odd) { margin-right: auto; }
 .path-item:nth-child(even) { margin-left: auto; }
 
-.path-item::before,
-.path-item::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, currentColor 2px, transparent 2.4px);
-  background-size: var(--dots) var(--dots);
-}
-
 .path-shallow .path-item { color: var(--ink); }
 .path-deep .path-item { color: #fff; }
 
-.path-item:nth-child(odd)::before,
-.path-item:nth-child(even)::before {
-  width: var(--dots);
-  margin-left: calc(var(--dots) / -2);
-  background-repeat: repeat-y;
+.path-item::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
   top: var(--pin-top);
+  width: var(--weave);
   height: calc(100% - var(--pin-top) + var(--span) + var(--next-pin-top));
+  background: currentColor;
+  -webkit-mask: var(--curve) 0 0 / 100% 100% no-repeat;
+  mask: var(--curve) 0 0 / 100% 100% no-repeat;
+  mask-mode: alpha;
 }
 
 .path-item:nth-child(odd)::before { left: calc(100% + var(--pin-out)); }
-.path-item:nth-child(even)::before { left: calc(var(--pin-out) * -1); }
-
-.path-item:nth-child(odd)::after,
-.path-item:nth-child(even)::after {
-  height: var(--dots);
-  margin-top: calc(var(--dots) / -2);
-  background-repeat: repeat-x;
-  width: var(--weave);
-  top: calc(100% + var(--span) + var(--next-pin-top));
-}
-
-.path-item:nth-child(odd)::after { left: calc(100% + var(--pin-out)); }
-.path-item:nth-child(even)::after {
+.path-item:nth-child(even)::before {
   left: calc(var(--pin-out) * -1 - var(--weave));
+  transform: scaleX(-1);
 }
 
-/* Four hints, so the last one is on the right and its step would miss the first
-   lesson. Stop at the bottom of the hint; the transition continues the line. */
-.path-hint:last-child::before { height: calc(100% - var(--pin-top)); }
-.path-hint:last-child::after { content: none; }
-
-.path-station:last-child::before { height: 72px; }
-.path-station:last-child::after { content: none; }
-
-.path-transition::before,
-.path-transition::after,
-.path-deep::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  background-image: radial-gradient(circle, currentColor 2px, transparent 2.4px);
-  background-size: var(--dots) var(--dots);
+/* The last hint sits on the right. Its curve runs through the bands to the first lesson. */
+.path-hint:last-child {
+  --span: var(--transition);
+  --next-pin-top: calc(var(--label-block) + var(--station-pin));
 }
 
-.path-transition { color: var(--ink); }
-.path-transition::before {
-  left: calc((100% - var(--column)) / 2 + var(--col-b));
-  top: 0;
-  bottom: 0;
+.path-station:last-child::before {
   width: var(--dots);
+  height: 72px;
   margin-left: calc(var(--dots) / -2);
-  background-repeat: repeat-y;
+  background: radial-gradient(circle, currentColor 2px, transparent 2.4px) 0 0 / var(--dots) var(--dots) repeat-y;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transform: none;
 }
-.path-transition::after {
-  color: #fff;
-  left: calc((100% - var(--column)) / 2 + var(--col-a));
-  bottom: 0;
-  width: var(--weave);
-  height: var(--dots);
-  margin-bottom: calc(var(--dots) / -2);
-  background-repeat: repeat-x;
-}
-
-.path-deep::before {
-  z-index: 0;
-  color: #fff;
-  left: calc((100% - var(--column)) / 2 + var(--col-a));
-  top: 0;
-  width: var(--dots);
-  margin-left: calc(var(--dots) / -2);
-  height: calc(var(--label-block) + var(--station-pin));
-  background-repeat: repeat-y;
-}
+.path-station:last-child:nth-child(odd)::before { left: calc(100% + var(--pin-out)); }
+.path-station:last-child:nth-child(even)::before { left: calc(var(--pin-out) * -1); }
 
 .path-pin {
   position: absolute;
@@ -543,20 +497,18 @@
     --from: 24px;
   }
 
-  .path-item:nth-child(n)::before,
-  .path-item:nth-child(n)::after {
+  .path-item:nth-child(n)::before {
     left: calc(var(--pin-out) * -1);
-    width: var(--dots);
-    margin-left: calc(var(--dots) / -2);
-    margin-top: 0;
-    background-repeat: repeat-y;
-    height: calc((100% - var(--pin-top) + var(--span) + var(--next-pin-top)) / 2);
+    top: var(--pin-top);
+    width: 28px;
+    height: calc(100% - var(--pin-top) + var(--span) + var(--next-pin-top));
+    margin-left: -14px;
+    transform: none;
+    -webkit-mask-image: var(--wave);
+    mask-image: var(--wave);
   }
 
-  .path-item:nth-child(n)::before { top: var(--pin-top); }
-  .path-item:nth-child(n)::after {
-    top: calc(var(--pin-top) + (100% - var(--pin-top) + var(--span) + var(--next-pin-top)) / 2);
-  }
+  .path-item:nth-child(even)::before { transform: scaleX(-1); }
 
   .path-item:nth-child(n) .path-pin {
     left: calc(var(--pin-out) * -1);
@@ -564,28 +516,19 @@
   }
 
   .path-hint:last-child {
-    --span: 40px;
-    --next-pin-top: 0px;
+    --span: calc(40px + var(--transition) + 8px);
+    --next-pin-top: calc(var(--label-block) + var(--station-pin));
   }
 
-  .path-transition::before,
-  .path-deep::before {
-    left: calc(var(--edge) + 12px);
-  }
-
-  .path-transition::after { content: none; }
-
-  .path-hint:last-child::before,
-  .path-hint:last-child::after { content: ""; }
-
-  .path-station:last-child::before {
+  .path-station:last-child:nth-child(n)::before {
     top: var(--pin-top);
+    left: calc(var(--pin-out) * -1);
+    width: var(--dots);
     height: 64px;
-  }
-  .path-station:last-child::after { content: none; }
-
-  .path-deep::before {
-    height: calc(8px + var(--label-block) + var(--station-pin));
+    margin-left: calc(var(--dots) / -2);
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .path-hints .path-hint .path-hint-body {
@@ -648,14 +591,6 @@
   from { clip-path: inset(0 0 100% 0); }
   to { clip-path: inset(0); }
 }
-@keyframes journey-segment-x {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
-}
-@keyframes journey-segment-x-rev {
-  from { clip-path: inset(0 0 0 100%); }
-  to { clip-path: inset(0); }
-}
 @keyframes journey-beacon {
   0%, 100% { opacity: 0; }
   34%, 66% { opacity: 1; }
@@ -688,23 +623,11 @@
       animation-range: cover 6% cover 18%;
     }
 
-    :scope .path-item::before,
-    :scope .path-item::after,
-    :scope .path-transition::before,
-    :scope .path-transition::after,
-    :scope .path-deep::before {
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
+    :scope .path-item::before {
+      animation: journey-segment-y linear both;
       animation-timeline: view();
       animation-range: entry 12% entry 72%;
     }
-    :scope .path-item::before,
-    :scope .path-transition::before,
-    :scope .path-deep::before { animation-name: journey-segment-y; }
-    :scope .path-item:nth-child(odd)::after,
-    :scope .path-transition::after { animation-name: journey-segment-x; }
-    :scope .path-item:nth-child(even)::after { animation-name: journey-segment-x-rev; }
 
     :scope .path-station .path-pin::after {
       animation: journey-beacon linear both;
@@ -727,15 +650,8 @@
       :scope :is(.path-label, .path-hint-title, .path-hint-text) {
         color: var(--journey-copy);
       }
-      :scope .path-item,
-      :scope .path-transition,
-      :scope .path-transition::after,
-      :scope .path-deep::before { color: var(--journey-copy); }
+      :scope .path-item { color: var(--journey-copy); }
       :scope .path-hint .path-pin { background: var(--journey-copy); }
-    }
-
-    @container (max-width: 839.98px) {
-      :scope .path-item:nth-child(n)::after { animation-name: journey-segment-y; }
     }
   }
 }
