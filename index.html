@@ -9,14 +9,25 @@
     html { background: #ebebeb; }
     body { margin: 0; }
   </style>
-  <link rel="stylesheet" href="path.css?v=14">
+  <link rel="stylesheet" href="path.css?v=26">
 </head>
 <body>
 <!--
   Journey block. Keep class="journey" and data-journey.
   This version is HTML and CSS only. Do not add path.js.
 -->
-<main class="journey" data-journey style="height: 90vh; overflow-y: auto; margin: 4vh auto; border-radius: 20px;" aria-labelledby="journey-titel">
+<main class="journey" data-journey style="height: 80vh; overflow-y: auto; margin: 10vh auto; border-radius: 20px;" aria-labelledby="journey-titel">
+
+  <header class="journey-welcome">
+    <div class="journey-welcome__inner">
+      <h1>Willkommen</h1>
+      <p>Scrollen Sie entlang des Lernpfads, um Ihr Training zu starten.</p>
+      <ul class="journey-welcome__details">
+        <li><img src="assets/icon-lesson.svg" alt="" width="20" height="20">7 Lektionen</li>
+        <li><img src="assets/icon-duration.svg" alt="" width="20" height="20">ca. 35 Minuten</li>
+      </ul>
+    </div>
+  </header>
 
   <div class="path-sky">
     <div class="path-scene" aria-hidden="true">
@@ -40,6 +51,8 @@
         <h2 class="path-label path-label--hints" id="journey-hinweise">So läuft das Training ab</h2>
         <ul class="path-hints" aria-labelledby="journey-hinweise">
           <li class="path-item path-hint path-hint--start">
+            <span class="path-marker path-marker--in" aria-hidden="true"><span></span></span>
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <div class="path-hint-body path-reveal">
               <span class="path-tile" aria-hidden="true"><img src="assets/icon-lernpfad.svg" alt="" width="24" height="24"></span>
@@ -48,6 +61,7 @@
             </div>
           </li>
           <li class="path-item path-hint path-hint--end">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <div class="path-hint-body path-reveal">
               <span class="path-tile" aria-hidden="true"><img src="assets/icon-quiz.svg" alt="" width="24" height="24"></span>
@@ -56,6 +70,7 @@
             </div>
           </li>
           <li class="path-item path-hint path-hint--start">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <div class="path-hint-body path-reveal">
               <span class="path-tile" aria-hidden="true"><img src="assets/icon-einstellungen.svg" alt="" width="24" height="24"></span>
@@ -64,6 +79,7 @@
             </div>
           </li>
           <li class="path-item path-hint path-hint--end">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <div class="path-hint-body path-reveal">
               <span class="path-tile" aria-hidden="true"><img src="assets/icon-kurs-verlassen.svg" alt="" width="24" height="24"></span>
@@ -78,8 +94,9 @@
         <div class="path-deep">
         <h2 class="path-label path-label--stations" id="journey-lektionen">Ihre Lektionen</h2>
         <ol class="path-stations" aria-labelledby="journey-lektionen">
-          <!-- One li.path-station per lesson. -->
+          <!-- One li.path-station per lesson. The marker span rides that lesson's connector. -->
           <li id="lesson-1" tabindex="-1" class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe02_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -90,6 +107,7 @@
             </a>
           </li>
           <li class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe03_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -100,6 +118,7 @@
             </a>
           </li>
           <li class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe04_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -110,6 +129,7 @@
             </a>
           </li>
           <li class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe08_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -120,6 +140,7 @@
             </a>
           </li>
           <li class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe05_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -130,6 +151,7 @@
             </a>
           </li>
           <li class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe06_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -140,6 +162,7 @@
             </a>
           </li>
           <li class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe07_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -150,6 +173,7 @@
             </a>
           </li>
           <li class="path-item path-station">
+            <span class="path-marker" aria-hidden="true"><span></span></span>
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/finaltestthumb.webp" alt="" width="56" height="56"></span>

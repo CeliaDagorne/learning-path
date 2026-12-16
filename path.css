@@ -9,6 +9,11 @@
    The font is named "Journey Inter" so it does not merge with an Inter already on the page.
    Inside @scope, :scope is the .journey element itself.
    The dotted path is drawn by each item, so the block does not need path.js. */
+@property --journey-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --join-pin { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --join { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --lead-end { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --mid { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @scope (.journey) {
 :scope {
   --font-family-base: "Journey Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -22,6 +27,7 @@
   --space-sm: 12px;
   --space-lg: 24px;
   --type-h2: 22px;
+  --welcome-h: 194px;
 
   box-sizing: border-box;
   max-width: 1080px;
@@ -49,7 +55,8 @@
   --ease-enter: cubic-bezier(0, 0, .2, 1);
 
   position: relative;
-  container-type: inline-size;
+  container-type: size;
+  container-name: journey;
   overflow: clip;
   border-radius: 0;
   background: #fff;
@@ -67,6 +74,64 @@
 :where(:scope) .button { display: inline-flex; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--interactive-default); color: var(--text-on-interactive); font: 700 16px/1.25 var(--font-family-base); letter-spacing: -.16px; text-decoration: none; cursor: pointer; }
 :where(:scope) .button:hover { background: #092ab2; }
 
+.journey-welcome {
+  padding: 48px 48px 24px;
+  background: #fff;
+  text-align: left;
+}
+
+.journey-welcome__inner {
+  max-width: 840px;
+  margin-inline: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.journey-welcome__inner h1,
+.journey-welcome__inner p,
+.journey-welcome__details {
+  max-width: 500px;
+  margin: 0;
+}
+
+.journey-welcome__inner h1 {
+  color: var(--text-brand, #051d76);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.36px;
+}
+
+.journey-welcome__inner p {
+  color: var(--text-muted, #4a4d54);
+}
+
+.journey-welcome__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-brand, #051d76);
+  font-size: 14px;
+  letter-spacing: -.14px;
+}
+
+.journey-welcome__details li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 899.98px) {
+  .journey-welcome { padding: 24px 16px; }
+  .journey-welcome__inner h1 { font-size: 28px; }
+  :scope { --welcome-h: 160px; }
+}
+@media (max-width: 499.98px) {
+  :scope { --welcome-h: 184px; }
+}
+
 .path-sky {
   position: relative;
   z-index: 1;
@@ -76,7 +141,7 @@
 
 .path-scene {
   position: relative;
-  aspect-ratio: 1008 / 602;
+  aspect-ratio: 1056 / 602;
 }
 
 .path-scene img {
@@ -101,7 +166,7 @@
 .path-head {
   position: absolute;
   left: 50%;
-  top: 41.9%;
+  top: 34%;
   width: min(600px, 100% - 48px);
   margin-left: calc(min(600px, 100% - 48px) / -2);
   text-align: center;
@@ -164,7 +229,8 @@
   --pin-out: 36px;
   --weave: 32px;
   /* The stroke sits 6px inside the SVG, and the dash period ends in a gap, so a dot is never cut by the frame or by the next segment. */
-  --lead: 32px;
+  /* Distance from the bottom edge of the scrollport to the moving end of the line. */
+  --lead: 96px;
   --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,44,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,32,38,32,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --swing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,188,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,176,38,176,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='333' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --bridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,111,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,99,38,99,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='222' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
@@ -309,6 +375,63 @@
 
 .path-item .path-pin { left: var(--anchor-x); top: var(--pin-top); }
 
+/* One marker per connector. The box runs from this pin to the next, and the dot sits on its corner. */
+.path-marker {
+  position: absolute;
+  z-index: 3;
+  left: var(--anchor-x);
+  top: var(--pin-top);
+  width: var(--weave);
+  height: var(--run);
+  container-type: size;
+  pointer-events: none;
+}
+.path-item:nth-child(even) .path-marker { left: calc(var(--anchor-x) - var(--weave)); }
+.path-hint:first-child .path-marker--in {
+  left: var(--anchor-x);
+  width: 0;
+  height: 0;
+  container-type: normal;
+}
+.path-station:last-child .path-marker {
+  left: var(--anchor-x);
+  width: 0;
+  height: calc(var(--dots) * 6);
+}
+.path-marker > span {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  opacity: 0;
+  pointer-events: none;
+  offset-anchor: center;
+  offset-rotate: 0deg;
+}
+.path-marker > span::before,
+.path-marker > span::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+/* The pulse scales only this halo. The solid dot stays on the offset path. */
+.path-marker > span::before {
+  left: 11px;
+  top: 11px;
+  width: 50px;
+  height: 50px;
+  background: rgba(232, 105, 42, .1);
+  animation: journey-puls 3200ms cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.path-marker > span::after {
+  left: 23px;
+  top: 23px;
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 5px rgba(232, 105, 42, .18), 0 3px 8px rgba(23, 48, 89, .3);
+}
+
 /* Intro cards use the original 840px stage and 155px rhythm, so the turns stay wide and tight. */
 .path-hint {
   --weave: 176px;
@@ -434,7 +557,7 @@
 
 .path-card:hover {
   background-color: #fff;
-  box-shadow: inset 0 0 0 1px #fff, 0 4px 14px rgba(23, 48, 90, .12);
+  box-shadow: inset 0 0 0 2px #fff, 0 6px 20px rgba(23, 48, 90, .16);
 }
 
 .path-card:focus-visible {
@@ -580,6 +703,20 @@
     left: var(--anchor-x);
     top: var(--pin-top);
   }
+  .path-item:nth-child(n) .path-marker {
+    left: var(--anchor-x);
+    width: 0;
+    height: var(--run);
+  }
+  .path-station:last-child:nth-child(n) .path-marker {
+    left: var(--anchor-x);
+    width: 0;
+    height: calc(var(--dots) * 5);
+  }
+  .path-hint:first-child .path-marker--in {
+    width: 0;
+    height: 0;
+  }
 
   .path-hint:nth-child(n) {
     --weave: 32px;
@@ -593,6 +730,27 @@
     -webkit-mask-image: var(--wave);
     mask-image: var(--wave);
   }
+  .path-stage {
+    --in-run: 80px;
+    /* Scrollport height, captured here so a marker's own container does not replace it. */
+    --journey-h: 100cqb;
+    /* Where the third intro pin meets the pen. Linear while the column is stable, stepped where titles wrap. */
+    --join-pin: calc(100cqi * 207 / 359 + 521px);
+    --join: calc(var(--join-pin) + var(--welcome-h) - var(--journey-h) + var(--lead));
+    /* Leave the lead-in a little early so the drop toward the pen has a bit more scroll. */
+    --lead-end: min(var(--in-run), var(--join) * .4);
+    --mid: calc((var(--lead-end) + var(--join)) / 2);
+  }
+  @container journey (max-width: 479px) { .path-stage { --join-pin: 802px; } }
+  @container journey (max-width: 449px) { .path-stage { --join-pin: 802px; } }
+  @container journey (max-width: 439px) { .path-stage { --join-pin: 790px; } }
+  @container journey (max-width: 429px) { .path-stage { --join-pin: 805px; } }
+  @container journey (max-width: 419px) { .path-stage { --join-pin: 794px; } }
+  @container journey (max-width: 399px) { .path-stage { --join-pin: 812px; } }
+  @container journey (max-width: 389px) { .path-stage { --join-pin: 827px; } }
+  @container journey (max-width: 369px) { .path-stage { --join-pin: 858px; } }
+  @container journey (max-width: 339px) { .path-stage { --join-pin: 867px; } }
+  @container journey (max-width: 329px) { .path-stage { --join-pin: 904px; } }
   .path-hint:first-child { --in-run: 80px; }
   .path-hint:first-child::after {
     left: var(--anchor-x);
@@ -642,8 +800,25 @@
 
 @keyframes journey-arrive {
   from { opacity: 0; translate: 0 24px; }
+  to { opacity: 1; translate: 0 0; }
 }
-.arrival { animation: journey-arrive 600ms ease-out; }
+@keyframes journey-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.arrival { animation: journey-arrive 600ms ease-out both; }
+.journey-welcome__inner > * { animation: journey-arrive 640ms ease-out both; }
+.journey-welcome__inner > :nth-child(2) { animation-delay: 130ms; }
+.journey-welcome__inner > :nth-child(3) { animation-delay: 260ms; }
+.path-head.arrival { animation-delay: 420ms; }
+.path-scene img { animation: journey-appear 640ms ease-out both; }
+.path-scene .path-clouds {
+  animation: journey-appear 640ms 300ms ease-out both, journey-clouds var(--drift) ease-in-out infinite alternate;
+}
+.path-scene .path-sun { animation-delay: 380ms; }
+.path-scene .path-mountains { animation-delay: 460ms; }
+.path-scene .path-city { animation-delay: 540ms; }
+.path-scene .path-shore { animation-delay: 620ms; }
 
 @container (width < 380px) {
   .path-card { flex-direction: column; align-items: flex-start; }
@@ -682,24 +857,92 @@
   32%, 68% { opacity: 1; }
 }
 @keyframes journey-halo {
-  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
-  32%, 68% { box-shadow: inset 0 0 0 2px #fff, 0 0 22px rgba(255, 255, 255, .92); }
+  32%, 68% {
+    background-color: #fff;
+    box-shadow: inset 0 0 0 2px var(--accent), 0 0 18px #fff9;
+  }
+}
+@keyframes journey-thumb {
+  32%, 68% { transform: scale(1); }
+}
+/* Fully on from the pin through 72px of the connector, then faded out as the next pin arrives. */
+@keyframes journey-halo-hold {
+  22.86%, 74.29% {
+    background-color: #fff;
+    box-shadow: inset 0 0 0 2px var(--accent), 0 0 18px #fff9;
+  }
+}
+@keyframes journey-thumb-hold {
+  22.86%, 74.29% { transform: scale(1); }
+}
+/* 100% of a shape() path wraps back to the start, so the dot stops just short of it. */
+@keyframes journey-travel {
+  from { offset-distance: 0%; }
+  to { offset-distance: 99.99%; }
+}
+@keyframes journey-curve {
+  0% { offset-distance: 0%; }
+  10% { offset-distance: 9.27%; }
+  20% { offset-distance: 18.62%; }
+  30% { offset-distance: 28.15%; }
+  40% { offset-distance: 38.38%; }
+  50% { offset-distance: 50%; }
+  60% { offset-distance: 61.62%; }
+  70% { offset-distance: 71.85%; }
+  80% { offset-distance: 81.38%; }
+  90% { offset-distance: 90.73%; }
+  100% { offset-distance: 99.99%; }
+}
+@keyframes journey-approach {
+  0% { offset-distance: 0%; }
+  5% { offset-distance: 2.98%; }
+  10% { offset-distance: 5.99%; }
+  15% { offset-distance: 9.17%; }
+  20% { offset-distance: 12.60%; }
+  25% { offset-distance: 16.55%; }
+  30% { offset-distance: 21.29%; }
+  35% { offset-distance: 27.29%; }
+  40% { offset-distance: 34.99%; }
+  45% { offset-distance: 44.40%; }
+  50% { offset-distance: 54.41%; }
+  55% { offset-distance: 63.21%; }
+  60% { offset-distance: 70.31%; }
+  65% { offset-distance: 75.90%; }
+  70% { offset-distance: 80.48%; }
+  75% { offset-distance: 84.34%; }
+  80% { offset-distance: 87.81%; }
+  85% { offset-distance: 91.01%; }
+  90% { offset-distance: 94.04%; }
+  95% { offset-distance: 97.02%; }
+  100% { offset-distance: 99.99%; }
+}
+@keyframes journey-hand {
+  0%, 99.5% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes journey-stay {
+  0%, 100% { opacity: 1; }
+}
+@keyframes journey-puls {
+  0%, 100% { transform: scale(.94); opacity: .8; }
+  50%      { transform: scale(1.06); opacity: .35; }
 }
 
 @supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
   @media (prefers-reduced-motion: no-preference) {
     :scope .path-sun {
       --travel: 168px;
-      animation: journey-descend auto linear both;
-      animation-timeline: scroll(nearest block);
-      animation-range: 0px 600px;
+      animation: journey-appear 640ms 380ms ease-out both, journey-descend auto linear both;
+      animation-timeline: auto, scroll(nearest block);
+      animation-range: normal, 0px 600px;
     }
     :scope .path-clouds {
       --travel: 72px;
-      animation: journey-clouds var(--drift) ease-in-out infinite alternate,
+      animation: journey-appear 640ms 300ms ease-out both,
+                 journey-clouds var(--drift) ease-in-out infinite alternate,
                  journey-descend auto linear both;
-      animation-timeline: auto, scroll(nearest block);
-      animation-range: normal, 0px 600px;
+      animation-timeline: auto, auto, scroll(nearest block);
+      animation-range: normal, normal, 0px 600px;
     }
 
     :scope .path-reveal {
@@ -707,38 +950,40 @@
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
+    /* Hints and lessons share the line’s pen, near the bottom of the scrollport.
+       A pin starts once that line reaches its centre. */
     :scope .path-pin {
       animation: journey-grow auto ease-out both;
-      animation-timeline: view();
-      animation-range: cover 6% cover 18%;
+      animation-timeline: view(block calc(100% - var(--lead)) var(--lead));
+      animation-range: cover 0% cover 100%;
     }
 
-    /* The pen sits just below the centre of the scrollport. A segment finishes
-       as its far pin reaches that line, so only a short piece shows past the active lesson. */
+    /* The line draws down to a pen near the bottom edge, and finishes as its far end crosses that line. */
     :scope .path-item::before,
     :scope .path-hint:first-child::after {
       animation: journey-segment-y linear both;
-      animation-timeline: view(block calc(50% + var(--lead)) calc(50% - var(--lead)));
+      animation-timeline: view(block calc(100% - var(--lead)) var(--lead));
       animation-range: cover 0% cover 100%;
     }
 
     :scope .path-station {
-      timeline-scope: --journey-pin;
+      timeline-scope: --journey-pin, --journey-leg;
     }
-    /* The ring and the curve share one pen, just below the centre of the scrollport.
-       A curve finishes as its far pin reaches that line, so the ring starts there too. */
-    :scope .path-station .path-pin {
-      view-timeline-name: --journey-pin;
-      animation-timeline: view(block calc(50% + var(--lead)) calc(50% - var(--lead)));
-      animation-range: cover 0% cover 100%;
-    }
+    :scope .path-station .path-pin { view-timeline-name: --journey-pin; }
     :scope .path-station .path-card,
-    :scope .path-station .path-pin::after {
+    :scope .path-station .path-pin::after,
+    :scope .path-station .path-thumb img {
       animation-timeline: --journey-pin;
-      animation-range: cover 44% cover 56%;
+      animation-range: cover 45% cover 57%;
     }
     :scope .path-station .path-card {
       animation-name: journey-halo;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    :scope .path-station .path-thumb img {
+      animation-name: journey-thumb;
       animation-duration: auto;
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -748,6 +993,101 @@
       animation-duration: auto;
       animation-timing-function: linear;
       animation-fill-mode: both;
+    }
+
+    /* The moving dot replaces the static one. Each marker travels its own connector
+       and hands off where the next pin meets the same pen. */
+    @supports (offset-path: shape(from 0px 0px, line to 1px 1px)) {
+      :scope .path-station .path-pin::after {
+        animation: none;
+        opacity: 0;
+      }
+      :scope .path-marker {
+        view-timeline-name: --journey-leg;
+        view-timeline-inset: calc(100% - var(--lead)) var(--lead);
+        timeline-scope: --journey-leg;
+      }
+      /* The station publishes its outgoing leg, so the card can share that timeline. */
+      :scope .path-station .path-marker { timeline-scope: none; }
+      /* Fully on as the dot’s centre reaches this pin, and held until the next pin is close. */
+      :scope .path-station .path-card,
+      :scope .path-station .path-thumb img {
+        animation-timeline: --journey-leg;
+        animation-range: cover -32px cover 108px;
+      }
+      :scope .path-station .path-card { animation-name: journey-halo-hold; }
+      :scope .path-station .path-thumb img { animation-name: journey-thumb-hold; }
+      :scope .path-marker > span {
+        animation-name: journey-curve, journey-hand;
+        animation-duration: auto, auto;
+        animation-timing-function: linear, linear;
+        animation-fill-mode: none, none;
+        animation-timeline: --journey-leg, --journey-leg;
+        animation-range: cover 0% cover 100%, cover 0% cover 100%;
+        offset-path: shape(from 0px 0px, curve to 100cqi 100cqb with 0px calc(100cqb * .62) / 100cqi calc(100cqb * .38));
+      }
+      :scope .path-item:nth-child(even) .path-marker > span {
+        offset-path: shape(from 100cqi 0px, curve to 0px 100cqb with 100cqi calc(100cqb * .62) / 0px calc(100cqb * .38));
+      }
+      :scope .path-station:last-child .path-marker > span {
+        animation-name: journey-travel, journey-stay;
+        animation-fill-mode: forwards, forwards;
+        offset-path: shape(from 0px 0px, line to 0px calc(var(--dots) * 6));
+      }
+      :scope .path-hint:first-child {
+        timeline-scope: --journey-in;
+      }
+      :scope .path-hint:first-child::after {
+        view-timeline-name: --journey-in;
+        view-timeline-inset: calc(100% - var(--lead)) var(--lead);
+      }
+      :scope .path-marker--in {
+        view-timeline-name: none;
+        timeline-scope: none;
+      }
+      :scope .path-marker--in > span {
+        animation-name: journey-approach, journey-hand;
+        animation-timeline: --journey-in, --journey-in;
+        /* The first dot sits above the pen at the top of the scroll, so the old range had already started. Begin at whichever is later: that dot, or the position scroll can actually reach. Still end when the pin meets the pen. */
+        animation-range:
+          cover max(calc(var(--in-run) * .06), calc(100cqb - 414px - var(--welcome-h) - 100cqi * 581 / 1008 + var(--in-run) * 1.06)) cover calc(100% * 106 / 112),
+          cover max(calc(var(--in-run) * .06), calc(100cqb - 414px - var(--welcome-h) - 100cqi * 581 / 1008 + var(--in-run) * 1.06)) cover calc(100% * 106 / 112);
+        offset-path: shape(from 118.4px calc(var(--in-run) * -1), curve to 0px 0px with 118.4px calc(var(--in-run) * -.404) / -2.6px calc(var(--in-run) * -.667));
+      }
+
+      @container journey (max-width: 839.98px) {
+        :scope .path-item:nth-child(n) .path-marker > span {
+          animation-name: journey-travel, journey-hand;
+          offset-path: shape(from 0px 0px, curve to 0px 100cqb with 9px calc(100cqb * .33) / 9px calc(100cqb * .67));
+        }
+        :scope .path-item:nth-child(even) .path-marker > span {
+          offset-path: shape(from 0px 0px, curve to 0px 100cqb with -9px calc(100cqb * .33) / -9px calc(100cqb * .67));
+        }
+        :scope .path-station:last-child:nth-child(n) .path-marker > span {
+          animation-name: journey-travel, journey-stay;
+          animation-fill-mode: forwards, forwards;
+          offset-path: shape(from 0px 0px, line to 0px calc(var(--dots) * 5));
+        }
+        /* On a phone the lead-in is already above the pen at scroll 0, so a view range cannot rewind it.
+           Play it from the top of the scroll and hand off at the first pin. The next two segments are
+           also already past, so they run on the same scroll and meet the pen at the third pin. */
+        :scope .path-hint:first-child .path-marker--in > span {
+          animation-name: journey-travel, journey-hand;
+          animation-timeline: scroll(nearest block), scroll(nearest block);
+          animation-range: 0px var(--lead-end), 0px var(--lead-end);
+          offset-path: shape(from 0px calc(var(--in-run) * -1), curve to 0px 0px with 9px calc(var(--in-run) * -.67) / 9px calc(var(--in-run) * -.33));
+        }
+        :scope .path-hint:first-child .path-marker:not(.path-marker--in) > span {
+          animation-name: journey-travel, journey-hand;
+          animation-timeline: scroll(nearest block), scroll(nearest block);
+          animation-range: var(--lead-end) var(--mid), var(--lead-end) var(--mid);
+        }
+        :scope .path-hint:nth-child(2) .path-marker > span {
+          animation-name: journey-travel, journey-hand;
+          animation-timeline: scroll(nearest block), scroll(nearest block);
+          animation-range: var(--mid) var(--join), var(--mid) var(--join);
+        }
+      }
     }
 
     @supports (timeline-scope: --journey-depth) and (view-timeline-name: --journey-depth) {
