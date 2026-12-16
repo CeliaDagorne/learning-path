@@ -166,6 +166,8 @@
   /* The stroke sits 6px inside the SVG, and the dash period ends in a gap, so a dot is never cut by the frame or by the next segment. */
   --lead: 32px;
   --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,44,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,32,38,32,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --swing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,188,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,176,38,176,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='333' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --bridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,111,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,99,38,99,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='222' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,40,112' preserveAspectRatio='none'%3E%3Cpath d='M14,0C23,33,23,67,14,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --gap: 32px;
   --dots: 11px;
@@ -223,7 +225,13 @@
   gap: var(--gap);
 }
 
-.path-hints { --gap: 36px; }
+.path-hints {
+  --gap: 36px;
+  position: relative;
+  width: 840px;
+  max-width: 100%;
+  height: 633px;
+}
 
 /* One curve per item, from this pin to the next. Its height follows the item,
    so a taller card still meets the next pin. */
@@ -300,7 +308,35 @@
 
 .path-item .path-pin { left: var(--anchor-x); top: var(--pin-top); }
 
-.path-hint { width: var(--lane); }
+/* Intro cards use the original 840px stage and 155px rhythm, so the turns stay wide and tight. */
+.path-hint {
+  --weave: 176px;
+  --span: calc(155px - 100%);
+  position: absolute;
+  width: 262px;
+}
+.path-hint:nth-child(1) { top: 0; }
+.path-hint:nth-child(2) { top: 155px; }
+.path-hint:nth-child(3) { top: 310px; }
+.path-hint:nth-child(4) { top: 465px; }
+.path-hint:nth-child(odd) {
+  --anchor-x: calc(100% + 21.6px);
+  left: 44px;
+}
+.path-hint:nth-child(even) {
+  --anchor-x: -36.8px;
+  left: 540px;
+}
+.path-hint::before {
+  width: calc(var(--weave) + 12px);
+  -webkit-mask-image: var(--swing);
+  mask-image: var(--swing);
+}
+.path-hint:last-child { --weave: 99px; }
+.path-hint:last-child::before {
+  -webkit-mask-image: var(--bridge);
+  mask-image: var(--bridge);
+}
 .path-hint-body {
   position: relative;
   z-index: 1;
@@ -500,7 +536,7 @@
   .path-label--hints { width: auto; margin-left: 0; margin-bottom: 24px; }
   .path-label--stations { height: auto; min-height: var(--label-block); }
 
-  .path-hints { --gap: 24px; }
+  .path-hints { --gap: 24px; width: auto; height: auto; }
 
   .path-hints .path-hint:nth-child(n),
   .path-stations .path-station:nth-child(n) {
@@ -529,6 +565,18 @@
     top: var(--pin-top);
   }
 
+  .path-hint:nth-child(n) {
+    --weave: 32px;
+    --span: var(--gap);
+    position: relative;
+    top: auto;
+    left: auto;
+  }
+  .path-hint::before,
+  .path-hint:last-child::before {
+    -webkit-mask-image: var(--wave);
+    mask-image: var(--wave);
+  }
   .path-hint:last-child {
     --span: calc(40px + var(--transition) + 8px);
     --next-pin-top: calc(var(--label-block) + var(--station-pin));
