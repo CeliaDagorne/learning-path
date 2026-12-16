@@ -163,8 +163,9 @@
   --lane: 312px;
   --pin-out: 36px;
   --weave: 32px;
-  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C0 62 32 38 32 100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 100' preserveAspectRatio='none'%3E%3Cpath d='M14 0C23 33 23 67 14 100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  /* The stroke sits 6px inside the SVG, and the dash period ends in a gap, so a dot is never cut by the frame or by the next segment. */
+  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,44,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,32,38,32,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,40,112' preserveAspectRatio='none'%3E%3Cpath d='M14,0C23,33,23,67,14,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --gap: 32px;
   --dots: 11px;
   --transition: 88px;
@@ -223,6 +224,7 @@
 .path-item {
   --span: var(--gap);
   --next-pin-top: var(--pin-top);
+  --run: calc(100% - var(--pin-top) + var(--span) + var(--next-pin-top));
   position: relative;
   z-index: 1;
   width: var(--lane);
@@ -241,18 +243,18 @@
   position: absolute;
   z-index: 0;
   pointer-events: none;
-  top: var(--pin-top);
-  width: var(--weave);
-  height: calc(100% - var(--pin-top) + var(--span) + var(--next-pin-top));
+  top: calc(var(--pin-top) - var(--run) * 6 / 100);
+  width: 44px;
+  height: calc(var(--run) * 112 / 100);
   background: currentColor;
   -webkit-mask: var(--curve) 0 0 / 100% 100% no-repeat;
   mask: var(--curve) 0 0 / 100% 100% no-repeat;
   mask-mode: alpha;
 }
 
-.path-item:nth-child(odd)::before { left: calc(100% + var(--pin-out)); }
+.path-item:nth-child(odd)::before { left: calc(100% + var(--pin-out) - 6px); }
 .path-item:nth-child(even)::before {
-  left: calc(var(--pin-out) * -1 - var(--weave));
+  left: calc(var(--pin-out) * -1 - var(--weave) - 6px);
   transform: scaleX(-1);
 }
 
@@ -263,10 +265,11 @@
 }
 
 .path-station:last-child::before {
+  top: calc(var(--pin-top) - var(--dots) / 2);
   width: var(--dots);
-  height: 72px;
+  height: calc(var(--dots) * 7);
   margin-left: calc(var(--dots) / -2);
-  background: radial-gradient(circle, currentColor 2px, transparent 2.4px) 0 0 / var(--dots) var(--dots) repeat-y;
+  background: radial-gradient(circle, currentColor 2px, transparent 2.4px) center top / var(--dots) var(--dots) repeat-y;
   -webkit-mask-image: none;
   mask-image: none;
   transform: none;
@@ -499,10 +502,8 @@
 
   .path-item:nth-child(n)::before {
     left: calc(var(--pin-out) * -1);
-    top: var(--pin-top);
-    width: 28px;
-    height: calc(100% - var(--pin-top) + var(--span) + var(--next-pin-top));
-    margin-left: -14px;
+    width: 40px;
+    margin-left: -20px;
     transform: none;
     -webkit-mask-image: var(--wave);
     mask-image: var(--wave);
@@ -521,10 +522,10 @@
   }
 
   .path-station:last-child:nth-child(n)::before {
-    top: var(--pin-top);
+    top: calc(var(--pin-top) - var(--dots) / 2);
     left: calc(var(--pin-out) * -1);
     width: var(--dots);
-    height: 64px;
+    height: calc(var(--dots) * 6);
     margin-left: calc(var(--dots) / -2);
     transform: none;
     -webkit-mask-image: none;
