@@ -164,8 +164,9 @@
   --pin-out: 36px;
   --weave: 32px;
   /* The stroke sits 6px inside the SVG, and the dash period ends in a gap, so a dot is never cut by the frame or by the next segment. */
-  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,44,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,32,38,32,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,40,112' preserveAspectRatio='none'%3E%3Cpath d='M14,0C23,33,23,67,14,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --lead: 32px;
+  --curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,44,112' preserveAspectRatio='none'%3E%3Cpath d='M0,0C0,62,32,38,32,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6,-6,40,112' preserveAspectRatio='none'%3E%3Cpath d='M14,0C23,33,23,67,14,100' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-dasharray='.1 11' pathLength='111.1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --gap: 32px;
   --dots: 11px;
   --transition: 88px;
@@ -232,8 +233,14 @@
 }
 
 .path-hint { --pin-top: var(--hint-pin); }
-.path-item:nth-child(odd) { margin-right: auto; }
-.path-item:nth-child(even) { margin-left: auto; }
+.path-item:nth-child(odd) {
+  --anchor-x: calc(100% + var(--pin-out));
+  margin-right: auto;
+}
+.path-item:nth-child(even) {
+  --anchor-x: calc(var(--pin-out) * -1);
+  margin-left: auto;
+}
 
 .path-shallow .path-item { color: var(--ink); }
 .path-deep .path-item { color: #fff; }
@@ -252,9 +259,9 @@
   mask-mode: alpha;
 }
 
-.path-item:nth-child(odd)::before { left: calc(100% + var(--pin-out) - 6px); }
+.path-item:nth-child(odd)::before { left: calc(var(--anchor-x) - 6px); }
 .path-item:nth-child(even)::before {
-  left: calc(var(--pin-out) * -1 - var(--weave) - 6px);
+  left: calc(var(--anchor-x) - var(--weave) - 6px);
   transform: scaleX(-1);
 }
 
@@ -274,8 +281,8 @@
   mask-image: none;
   transform: none;
 }
-.path-station:last-child:nth-child(odd)::before { left: calc(100% + var(--pin-out)); }
-.path-station:last-child:nth-child(even)::before { left: calc(var(--pin-out) * -1); }
+.path-station:last-child:nth-child(odd)::before,
+.path-station:last-child:nth-child(even)::before { left: var(--anchor-x); }
 
 .path-pin {
   position: absolute;
@@ -286,8 +293,7 @@
   transform: translate(-50%, -50%);
 }
 
-.path-item:nth-child(odd) .path-pin { left: calc(100% + var(--pin-out)); top: var(--pin-top); }
-.path-item:nth-child(even) .path-pin { left: calc(var(--pin-out) * -1); top: var(--pin-top); }
+.path-item .path-pin { left: var(--anchor-x); top: var(--pin-top); }
 
 .path-hint { width: var(--lane); }
 .path-hint-body {
@@ -361,7 +367,7 @@
   padding: 16px;
   border-radius: 16px;
   background: var(--card);
-  box-shadow: inset 0 0 0 2px #fff, 0 0 18px rgba(255, 255, 255, .6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45);
   color: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -371,7 +377,7 @@
 
 .path-card:hover {
   background-color: #fff;
-  box-shadow: inset 0 0 0 2px #fff, 0 6px 20px rgba(23, 48, 90, .16);
+  box-shadow: inset 0 0 0 1px #fff, 0 4px 14px rgba(23, 48, 90, .12);
 }
 
 .path-card:focus-visible {
@@ -500,8 +506,10 @@
     --from: 24px;
   }
 
+  .path-item:nth-child(n) { --anchor-x: calc(var(--pin-out) * -1); }
+
   .path-item:nth-child(n)::before {
-    left: calc(var(--pin-out) * -1);
+    left: var(--anchor-x);
     width: 40px;
     margin-left: -20px;
     transform: none;
@@ -512,7 +520,7 @@
   .path-item:nth-child(even)::before { transform: scaleX(-1); }
 
   .path-item:nth-child(n) .path-pin {
-    left: calc(var(--pin-out) * -1);
+    left: var(--anchor-x);
     top: var(--pin-top);
   }
 
@@ -523,7 +531,7 @@
 
   .path-station:last-child:nth-child(n)::before {
     top: calc(var(--pin-top) - var(--dots) / 2);
-    left: calc(var(--pin-out) * -1);
+    left: var(--anchor-x);
     width: var(--dots);
     height: calc(var(--dots) * 6);
     margin-left: calc(var(--dots) / -2);
@@ -594,7 +602,11 @@
 }
 @keyframes journey-beacon {
   0%, 100% { opacity: 0; }
-  34%, 66% { opacity: 1; }
+  32%, 68% { opacity: 1; }
+}
+@keyframes journey-halo {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+  32%, 68% { box-shadow: inset 0 0 0 2px #fff, 0 0 22px rgba(255, 255, 255, .92); }
 }
 
 @supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
@@ -624,16 +636,34 @@
       animation-range: cover 6% cover 18%;
     }
 
+    /* The pen sits just below the centre of the scrollport. A segment finishes
+       as its far pin reaches that line, so only a short piece shows past the active lesson. */
     :scope .path-item::before {
       animation: journey-segment-y linear both;
-      animation-timeline: view();
-      animation-range: entry 12% entry 72%;
+      animation-timeline: view(block calc(50% + var(--lead)) calc(50% - var(--lead)));
+      animation-range: cover 0% cover 100%;
     }
 
+    :scope .path-station {
+      timeline-scope: --journey-pin;
+    }
+    :scope .path-station .path-pin { view-timeline-name: --journey-pin; }
+    :scope .path-station .path-card,
     :scope .path-station .path-pin::after {
-      animation: journey-beacon linear both;
-      animation-timeline: view();
-      animation-range: cover 36% cover 64%;
+      animation-timeline: --journey-pin;
+      animation-range: cover 44% cover 56%;
+    }
+    :scope .path-station .path-card {
+      animation-name: journey-halo;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    :scope .path-station .path-pin::after {
+      animation-name: journey-beacon;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
     }
 
     @supports (timeline-scope: --journey-depth) and (view-timeline-name: --journey-depth) {
