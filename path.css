@@ -183,7 +183,7 @@
 
 .path-shallow,
 .path-deep { display: block; position: relative; }
-.path-shallow { padding-top: 36px; background: var(--shallow); }
+.path-shallow { padding-top: 237px; background: var(--shallow); }
 .path-deep { background: var(--deep); padding-bottom: 36px; }
 
 .path-transition {
@@ -199,7 +199,12 @@
   white-space: nowrap;
 }
 
-.path-label--hints { margin-bottom: 20px; color: var(--ink); }
+.path-label--hints {
+  width: max-content;
+  margin-left: calc(50% - 374px);
+  margin-bottom: 31px;
+  color: var(--ink);
+}
 .path-label--stations {
   display: flex;
   align-items: center;
@@ -492,7 +497,7 @@
   }
 
   .path-label { white-space: normal; }
-  .path-label--hints { margin-bottom: 4px; }
+  .path-label--hints { width: auto; margin-left: 0; margin-bottom: 24px; }
   .path-label--stations { height: auto; min-height: var(--label-block); }
 
   .path-hints { --gap: 24px; }
