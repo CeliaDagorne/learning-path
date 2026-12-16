@@ -929,7 +929,6 @@
 }
 
 @supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
-  @media (prefers-reduced-motion: no-preference) {
     :scope .path-sun {
       --travel: 168px;
       animation: journey-appear 640ms 380ms ease-out both, journey-descend auto linear both;
@@ -1108,16 +1107,6 @@
       :scope .path-item { color: var(--journey-copy); }
       :scope .path-hint .path-pin { background: var(--journey-copy); }
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :where(:scope),
-  :where(:scope) *,
-  :where(:scope) *::before,
-  :where(:scope) *::after {
-    animation: none !important;
-  }
 }
 
 .path-station:has(.path-card:focus-visible) .path-pin {
