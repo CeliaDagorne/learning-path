@@ -7,14 +7,8 @@
 
 /* This file styles only the inside of .journey.
    The font is named "Journey Inter" so it does not merge with an Inter already on the page.
-   @property must be registered globally. The name --journey-drawn belongs to this block.
-   Inside @scope, :scope is the .journey element itself. */
-@property --journey-drawn {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-
+   Inside @scope, :scope is the .journey element itself.
+   The dotted path is drawn by each item, so the block does not need path.js. */
 @scope (.journey) {
 :scope {
   --font-family-base: "Journey Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -54,17 +48,13 @@
   --close: 150ms;
   --ease-enter: cubic-bezier(0, 0, .2, 1);
 
-  --n: 6;
-  --extra: calc((var(--n) - 6) * 120px);
-  --height: calc(2724px + var(--extra));
-
-
   position: relative;
   container-type: inline-size;
   overflow: clip;
   border-radius: 0;
   background: #fff;
   font-family: var(--font-family-base);
+  scroll-padding-block: 24px;
 }
 
 :where(:scope) *,
@@ -147,16 +137,18 @@
   color: var(--text-muted, #4a4d54);
 }
 
+/* The sea grows with the lessons. Bands are full width; the 744px column
+   is only the lists, so a lesson can be added without a fixed stage height. */
 .path-sea {
   position: relative;
   margin-top: calc(100cqw * -21 / 1008);
-  height: calc(var(--height) - 491px);
-
-  background: linear-gradient(var(--shallow) 0, var(--shallow) 942px, var(--mid) 1064px, var(--deep) 1156px);
+  padding-bottom: calc(100cqw * 185 / 1008);
+  background: var(--deep);
 }
 
 .path-seabed {
   position: absolute;
+  z-index: 0;
   left: 0;
   bottom: 0;
   display: block;
@@ -167,87 +159,192 @@
 }
 
 .path-stage {
-  position: absolute;
-  top: -491px;
-  left: calc(50% - 420px);
-  width: 840px;
-  height: var(--height);
+  --column: 728px;
+  --lane: 312px;
+  --pin-out: 36px;
+  --weave: 32px;
+  --col-a: calc(var(--lane) + var(--pin-out));
+  --col-b: calc(var(--col-a) + var(--weave));
+  --gap: 32px;
+  --dots: 11px;
+  --transition: 88px;
+  --label-block: 48px;
+  --station-pin: 44px;
+  --hint-pin: 26px;
+  --pin-top: var(--station-pin);
+  --edge: 24px;
+
+  position: relative;
+  z-index: 1;
+  width: 100%;
 }
 
 .path-shallow,
-.path-deep { display: contents; }
-.path-transition { display: none; }
+.path-deep { display: block; position: relative; }
+.path-shallow { padding-top: 36px; background: var(--shallow); }
+.path-deep { background: var(--deep); padding-bottom: 36px; }
 
-.path-route {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
+.path-transition {
+  position: relative;
+  height: var(--transition);
+  background: linear-gradient(var(--shallow), var(--mid) 55%, var(--deep));
 }
-
-.path-route path {
-  fill: none;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: .1 11;
-}
-
-.path-route-top { stroke: var(--ink); }
-.path-route-bottom  { stroke: #fff; }
 
 .path-label {
-  position: absolute;
+  position: relative;
+  width: var(--column);
+  margin-inline: auto;
   white-space: nowrap;
 }
 
-.path-label--hints    { left: 46px; top: 728px;  color: var(--ink); }
-.path-label--stations { left: 48px; top: 1656px; color: #fff; }
+.path-label--hints { margin-bottom: 20px; color: var(--ink); }
+.path-label--stations {
+  display: flex;
+  align-items: center;
+  height: var(--label-block);
+  margin-bottom: 0;
+  color: #fff;
+}
 
 .path-hints,
 .path-stations {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  position: relative;
+  width: var(--column);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
 }
 
+.path-hints { --gap: 36px; }
+
+/* The segment is as tall as this item, so wrapped text still meets the next pin.
+   ::before is the vertical run. ::after is the short step across to the next column. */
 .path-item {
-  position: absolute;
+  --span: var(--gap);
+  --next-pin-top: var(--pin-top);
+  position: relative;
   z-index: 1;
+  width: var(--lane);
+  flex: none;
+}
+
+.path-hint { --pin-top: var(--hint-pin); }
+.path-item:nth-child(odd) { margin-right: auto; }
+.path-item:nth-child(even) { margin-left: auto; }
+
+.path-item::before,
+.path-item::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, currentColor 2px, transparent 2.4px);
+  background-size: var(--dots) var(--dots);
+}
+
+.path-shallow .path-item { color: var(--ink); }
+.path-deep .path-item { color: #fff; }
+
+.path-item:nth-child(odd)::before,
+.path-item:nth-child(even)::before {
+  width: var(--dots);
+  margin-left: calc(var(--dots) / -2);
+  background-repeat: repeat-y;
+  top: var(--pin-top);
+  height: calc(100% - var(--pin-top) + var(--span) + var(--next-pin-top));
+}
+
+.path-item:nth-child(odd)::before { left: calc(100% + var(--pin-out)); }
+.path-item:nth-child(even)::before { left: calc(var(--pin-out) * -1); }
+
+.path-item:nth-child(odd)::after,
+.path-item:nth-child(even)::after {
+  height: var(--dots);
+  margin-top: calc(var(--dots) / -2);
+  background-repeat: repeat-x;
+  width: var(--weave);
+  top: calc(100% + var(--span) + var(--next-pin-top));
+}
+
+.path-item:nth-child(odd)::after { left: calc(100% + var(--pin-out)); }
+.path-item:nth-child(even)::after {
+  left: calc(var(--pin-out) * -1 - var(--weave));
+}
+
+/* Four hints, so the last one is on the right and its step would miss the first
+   lesson. Stop at the bottom of the hint; the transition continues the line. */
+.path-hint:last-child::before { height: calc(100% - var(--pin-top)); }
+.path-hint:last-child::after { content: none; }
+
+.path-station:last-child::before { height: 72px; }
+.path-station:last-child::after { content: none; }
+
+.path-transition::before,
+.path-transition::after,
+.path-deep::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background-image: radial-gradient(circle, currentColor 2px, transparent 2.4px);
+  background-size: var(--dots) var(--dots);
+}
+
+.path-transition { color: var(--ink); }
+.path-transition::before {
+  left: calc((100% - var(--column)) / 2 + var(--col-b));
+  top: 0;
+  bottom: 0;
+  width: var(--dots);
+  margin-left: calc(var(--dots) / -2);
+  background-repeat: repeat-y;
+}
+.path-transition::after {
+  color: #fff;
+  left: calc((100% - var(--column)) / 2 + var(--col-a));
+  bottom: 0;
+  width: var(--weave);
+  height: var(--dots);
+  margin-bottom: calc(var(--dots) / -2);
+  background-repeat: repeat-x;
+}
+
+.path-deep::before {
+  z-index: 0;
+  color: #fff;
+  left: calc((100% - var(--column)) / 2 + var(--col-a));
+  top: 0;
+  width: var(--dots);
+  margin-left: calc(var(--dots) / -2);
+  height: calc(var(--label-block) + var(--station-pin));
+  background-repeat: repeat-y;
 }
 
 .path-pin {
   position: absolute;
+  z-index: 2;
   box-sizing: border-box;
   border-radius: 50%;
   background: var(--ink);
   transform: translate(-50%, -50%);
 }
 
-.path-hint { width: 262px; }
-.path-hint--start { left: 44px; }
-.path-hint--end   { left: 540px; }
+.path-item:nth-child(odd) .path-pin { left: calc(100% + var(--pin-out)); top: var(--pin-top); }
+.path-item:nth-child(even) .path-pin { left: calc(var(--pin-out) * -1); top: var(--pin-top); }
 
+.path-hint { width: var(--lane); }
 .path-hint-body {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.path-hint--start .path-hint-body { align-items: flex-end;   text-align: right; }
-.path-hint--end   .path-hint-body { align-items: flex-start; text-align: left; }
+.path-hint--start .path-hint-body { align-items: flex-end; text-align: right; }
+.path-hint--end .path-hint-body { align-items: flex-start; text-align: left; }
 
-.path-hint:nth-child(1) { top: 775px; }
-.path-hint:nth-child(2) { top: 930px; }
-.path-hint:nth-child(3) { top: 1085px; }
-.path-hint:nth-child(4) { top: 1240px; }
-
-.path-hint .path-pin { width: 14px; height: 14px; top: 7px; }
-
-.path-hint--start .path-pin { left: 283.6px; }
-.path-hint--end   .path-pin { left: -36.8px; }
+.path-hint .path-pin { width: 14px; height: 14px; background: var(--ink); }
 
 .path-tile {
   display: flex;
@@ -279,25 +376,27 @@
   color: var(--ink-soft);
 }
 
-.path-station {
-  top: calc(1688px + var(--i) * 120px);
-  width: 312px;
-}
-
-.path-station:nth-child(odd)  { left: 48px; }
-.path-station:nth-child(even) { left: 480px; }
-
 .path-station .path-pin {
   width: 20px;
   height: 20px;
-  top: 44px;
+  background: var(--ink);
   border: 2.5px solid #fff;
 }
 
-.path-station:nth-child(odd)  .path-pin { left: 356px; }
-.path-station:nth-child(even) .path-pin { left: -44px; }
+/* Fades in while the pin crosses the middle of the scrollport, and again on keyboard focus. */
+.path-station .path-pin::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(232, 105, 42, .24);
+  opacity: 0;
+}
 
 .path-card {
+  position: relative;
+  z-index: 1;
   box-sizing: border-box;
   display: flex;
   gap: 14px;
@@ -342,14 +441,6 @@
   transition: transform var(--close) var(--ease-enter);
 }
 
-/* The marker finishes the path before the viewport centre does, so the lit
-   card is the one beside the dot, not the one at the centre of the screen. */
-:scope .path-station.is-current .path-card {
-  background-color: #fff;
-  box-shadow: inset 0 0 0 2px var(--accent), 0 0 18px #fff9;
-}
-:scope .path-station.is-current .path-thumb img { transform: scale(1); }
-
 .path-card-text {
   flex: 1 1 0;
   min-width: 0;
@@ -369,54 +460,15 @@
 }
 
 .path-start {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  left: 420px;
-  top: calc(2601px + var(--extra));
-  transform: translateX(-50%);
+  display: flex;
+  width: fit-content;
+  margin: 40px auto 0;
   white-space: nowrap;
 }
 
-.path-marker {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  top: 0;
-  width: 72px;
-  height: 72px;
-  margin: -36px 0 0 -36px;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.path-marker::before,
-.path-marker::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-}
-
-.path-marker::before {
-  inset: 0;
-  background: rgba(232, 105, 42, .12);
-  animation: journey-puls var(--pulse) ease-in-out infinite;
-}
-
-.path-marker::after {
-  box-sizing: border-box;
-  left: 23px;
-  top: 23px;
-  width: 26px;
-  height: 26px;
-  background: var(--accent);
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 11px rgba(232, 105, 42, .22), 0 3px 8px rgba(23, 48, 89, .3);
-}
-
-@keyframes journey-puls {
-  0%, 100% { transform: scale(.72); opacity: 1; }
-  50%      { transform: scale(1.15); opacity: .55; }
-}
+.path-station { scroll-margin-block: 24px; }
 
 .path-hint--start,
 .path-station:nth-child(odd)  { --from: calc(var(--distance) * -1); }
@@ -441,57 +493,100 @@
 
   .path-intro { margin-left: 0; max-width: none; }
 
-  .path-sea {
-    height: auto;
-    padding-bottom: calc(100cqw * 185 / 1008);
-    background: var(--deep);
-  }
+  .path-sea { background: var(--deep); }
 
   .path-stage {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: auto;
-    height: auto;
     --edge: max(24px, (100cqw - 452px) / 2);
+    --pin-out: 36px;
+    --gap: 16px;
+    --transition: 200px;
+    --label-block: 32px;
+    --station-pin: 36px;
+    --hint-pin: 20px;
   }
 
   .path-shallow,
   .path-deep {
-    display: block;
     padding-left: calc(var(--edge) + 48px);
     padding-right: 16px;
   }
 
   .path-shallow { padding-top: 40px; padding-bottom: 40px; background: var(--shallow); }
-  .path-deep  { padding-top: 8px;  padding-bottom: 32px; background: var(--deep); }
+  .path-deep { padding-top: 8px; padding-bottom: 32px; background: var(--deep); }
 
   .path-transition {
-    display: block;
-    height: 200px;
+    height: var(--transition);
     background: linear-gradient(var(--shallow), var(--mid) 50%, var(--deep));
   }
 
-  :scope .path-label {
-    position: static;
-    white-space: normal;
+  .path-label,
+  .path-hints,
+  .path-stations {
+    width: auto;
+    max-width: 412px;
+    margin-left: 0;
+    margin-right: 0;
   }
+
+  .path-label { white-space: normal; }
+  .path-label--hints { margin-bottom: 4px; }
+  .path-label--stations { height: auto; min-height: var(--label-block); }
+
+  .path-hints { --gap: 24px; }
 
   .path-hints .path-hint:nth-child(n),
   .path-stations .path-station:nth-child(n) {
-    position: relative;
-    left: auto;
-    top: auto;
     width: auto;
     max-width: 412px;
+    margin-left: 0;
+    margin-right: 0;
     --from: 24px;
   }
 
-  .path-hints .path-hint:nth-child(n)       { margin-top: 24px; }
-  .path-stations .path-station:nth-child(n) { margin-top: 16px; }
+  .path-item:nth-child(n)::before,
+  .path-item:nth-child(n)::after {
+    left: calc(var(--pin-out) * -1);
+    width: var(--dots);
+    margin-left: calc(var(--dots) / -2);
+    margin-top: 0;
+    background-repeat: repeat-y;
+    height: calc((100% - var(--pin-top) + var(--span) + var(--next-pin-top)) / 2);
+  }
 
-  .path-hints .path-hint .path-pin                    { left: -36px; top: 20px; }
-  .path-stations .path-station:nth-child(n) .path-pin { left: -36px; top: 36px; }
+  .path-item:nth-child(n)::before { top: var(--pin-top); }
+  .path-item:nth-child(n)::after {
+    top: calc(var(--pin-top) + (100% - var(--pin-top) + var(--span) + var(--next-pin-top)) / 2);
+  }
+
+  .path-item:nth-child(n) .path-pin {
+    left: calc(var(--pin-out) * -1);
+    top: var(--pin-top);
+  }
+
+  .path-hint:last-child {
+    --span: 40px;
+    --next-pin-top: 0px;
+  }
+
+  .path-transition::before,
+  .path-deep::before {
+    left: calc(var(--edge) + 12px);
+  }
+
+  .path-transition::after { content: none; }
+
+  .path-hint:last-child::before,
+  .path-hint:last-child::after { content: ""; }
+
+  .path-station:last-child::before {
+    top: var(--pin-top);
+    height: 64px;
+  }
+  .path-station:last-child::after { content: none; }
+
+  .path-deep::before {
+    height: calc(8px + var(--label-block) + var(--station-pin));
+  }
 
   .path-hints .path-hint .path-hint-body {
     display: grid;
@@ -504,7 +599,7 @@
 
   .path-tile { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 10px; }
   .path-hint-title { margin-top: 8px; }
-  .path-hint-text  { grid-column: 2; }
+  .path-hint-text { grid-column: 2; }
 
   .path-card { gap: 12px; padding: 12px; border-radius: 14px; }
   .path-thumb { width: 48px; height: 48px; }
@@ -512,63 +607,21 @@
   .path-card-text { gap: 2px; }
 
   .path-start {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: none;
-    margin-top: 16px;
+    margin: 28px 0 0;
   }
-
-  /* visibility, not display:none. Safari reports a zero length for a hidden SVG,
-     so the marker would have no curve and stay still on a phone. */
-  :scope:not(.has-route) .path-route,
-  :scope:not(.has-route) .path-marker { visibility: hidden; }
-
-  :scope:not(.has-route) .path-shallow,
-  :scope:not(.has-route) .path-deep {
-    background-image: radial-gradient(circle, currentColor 2px, transparent 2.5px);
-    background-size: 4px 11px;
-    background-repeat: repeat-y;
-    background-position: calc(var(--edge) + 10px) 0;
-  }
-
-  :scope:not(.has-route) .path-shallow { color: var(--ink); }
-  :scope:not(.has-route) .path-deep  { color: #fff; }
 }
 
-.path-station { scroll-margin-block-start: 40vh; }
-/* 100% shows the whole stroke. Scroll effects below animate it from 0%. */
-.path-route { clip-path: inset(0 0 max(0px, 100% - var(--journey-drawn, 100%)) 0); }
 @keyframes journey-arrive {
   from { opacity: 0; translate: 0 24px; }
 }
 .arrival { animation: journey-arrive 600ms ease-out; }
+
 @container (width < 380px) {
   .path-card { flex-direction: column; align-items: flex-start; }
   .path-card-text, .path-hint-body { overflow-wrap: anywhere; }
   .path-start { padding-inline: 12px; font-size: 14px; }
 }
 
-/* Phones without scroll timelines. The script adds no-scroll-timeline and is-shown. */
-  :scope.no-scroll-timeline .path-reveal {
-    opacity: 0;
-    translate: var(--from, 24px) 0;
-    transition: opacity 600ms var(--ease-enter), translate 600ms var(--ease-enter);
-  }
-  :scope.no-scroll-timeline .path-reveal.is-shown {
-    opacity: 1;
-    translate: none;
-  }
-  :scope.no-scroll-timeline .path-pin {
-    scale: 0;
-    transition: scale 500ms var(--ease-enter);
-  }
-  :scope.no-scroll-timeline .path-pin.is-shown { scale: 1; }
-
-/* Native scroll effects. The layout above stays readable without timelines
-   or when scripts are disabled.
-   Sun and cloud parallax runs for 600px after the journey top meets the
-   scrollport top. The scrollport may be the journey, a parent, or the page. */
 @keyframes journey-descend {
   from { translate: 0 0; }
   to { translate: 0 var(--travel); }
@@ -591,71 +644,76 @@
   0%, 77% { --journey-copy: #0b1528; }
   77.01%, 100% { --journey-copy: white; }
 }
-@keyframes journey-draw {
-  from { --journey-drawn: 0%; }
-  to { --journey-drawn: 100%; }
+@keyframes journey-segment-y {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes journey-segment-x {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes journey-segment-x-rev {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
+@keyframes journey-beacon {
+  0%, 100% { opacity: 0; }
+  34%, 66% { opacity: 1; }
 }
 
 @supports (animation-timeline: scroll()) and (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
-    /* path.js reads this. Native scroll animations below belong to the same test. */
-    :scope { --journey-scroll-timeline: on; }
-    /* The stroke ends 28vh below the viewport center, ahead of the marker.
-       entry/exit 22% is that line (100% − 78%). It retracts on the way back. */
-    :scope:not(.no-scroll-timeline) .path-stage { view-timeline-name: --journey-route; }
-    :scope:not(.no-scroll-timeline) .path-route {
-      animation: journey-draw linear both;
-      animation-timeline: --journey-route;
-      animation-range: entry 22% exit 22%;
-    }
-
-    /* The journey is the subject, so the range follows its position in whichever
-       scrollport is nearest. Descendants use that named view timeline. */
-    :scope:not(.no-scroll-timeline) {
-      view-timeline-name: --journey-parallax;
-      view-timeline-axis: block;
-    }
-    /* One vertical displacement per layer. Horizontal cloud drift uses time. */
-    :scope:not(.no-scroll-timeline) .path-sun {
+  @media (prefers-reduced-motion: no-preference) {
+    :scope .path-sun {
       --travel: 168px;
       animation: journey-descend auto linear both;
-      animation-timeline: --journey-parallax;
-      animation-range: contain 0% contain 600px;
-    }
-    :scope:not(.no-scroll-timeline) .path-clouds {
-      --travel: 72px;
-      animation: journey-clouds var(--drift) ease-in-out infinite alternate,
-                 journey-descend auto linear both;
-      animation-timeline: auto, --journey-parallax;
-      animation-range: normal, contain 0% contain 600px;
-    }
-    /* When the journey is the scrollport, a view timeline on it watches the
-       parent instead. Descendants then follow the journey's own scroll. */
-    :scope:not(.no-scroll-timeline).is-scrollport .path-sun {
       animation-timeline: scroll(nearest block);
       animation-range: 0px 600px;
     }
-    :scope:not(.no-scroll-timeline).is-scrollport .path-clouds {
+    :scope .path-clouds {
+      --travel: 72px;
+      animation: journey-clouds var(--drift) ease-in-out infinite alternate,
+                 journey-descend auto linear both;
       animation-timeline: auto, scroll(nearest block);
       animation-range: normal, 0px 600px;
     }
 
-    /* Each reveal follows its own box, including when scrolling back. */
-    :scope:not(.no-scroll-timeline) .path-reveal {
+    :scope .path-reveal {
       animation: journey-reveal auto ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
-    :scope:not(.no-scroll-timeline) .path-pin {
+    :scope .path-pin {
       animation: journey-grow auto ease-out both;
       animation-timeline: view();
       animation-range: cover 6% cover 18%;
     }
 
+    :scope .path-item::before,
+    :scope .path-item::after,
+    :scope .path-transition::before,
+    :scope .path-transition::after,
+    :scope .path-deep::before {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 12% entry 72%;
+    }
+    :scope .path-item::before,
+    :scope .path-transition::before,
+    :scope .path-deep::before { animation-name: journey-segment-y; }
+    :scope .path-item:nth-child(odd)::after,
+    :scope .path-transition::after { animation-name: journey-segment-x; }
+    :scope .path-item:nth-child(even)::after { animation-name: journey-segment-x-rev; }
 
-    /* The lesson heading defines the depth transition even if text wraps.
-       Scope lets the ancestor use its descendant's view timeline. */
+    :scope .path-station .path-pin::after {
+      animation: journey-beacon linear both;
+      animation-timeline: view();
+      animation-range: cover 36% cover 64%;
+    }
+
     @supports (timeline-scope: --journey-depth) and (view-timeline-name: --journey-depth) {
-      :scope:not(.no-scroll-timeline) {
+      :scope {
         timeline-scope: --journey-depth;
         --journey-copy: var(--ink);
         animation: journey-ocean auto linear both, journey-ink auto linear both;
@@ -663,14 +721,36 @@
         animation-range: cover 0% cover 54%, cover 0% cover 54%;
       }
       .path-label--stations { view-timeline-name: --journey-depth; }
-      :scope:not(.no-scroll-timeline) :is(.path-sky,.path-sea,.path-shallow,.path-transition,.path-deep) {
+      :scope :is(.path-sky, .path-sea, .path-shallow, .path-transition, .path-deep) {
         background: none;
       }
-      :scope:not(.no-scroll-timeline) :is(.path-label,.path-hint-title,.path-hint-text) {
+      :scope :is(.path-label, .path-hint-title, .path-hint-text) {
         color: var(--journey-copy);
       }
-      :scope:not(.no-scroll-timeline) .path-route path { stroke: var(--journey-copy); }
-      :scope:not(.no-scroll-timeline) .path-hint .path-pin { background: var(--journey-copy); }
+      :scope .path-item,
+      :scope .path-transition,
+      :scope .path-transition::after,
+      :scope .path-deep::before { color: var(--journey-copy); }
+      :scope .path-hint .path-pin { background: var(--journey-copy); }
+    }
+
+    @container (max-width: 839.98px) {
+      :scope .path-item:nth-child(n)::after { animation-name: journey-segment-y; }
     }
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:scope),
+  :where(:scope) *,
+  :where(:scope) *::before,
+  :where(:scope) *::after {
+    animation: none !important;
+  }
+}
+
+.path-station:has(.path-card:focus-visible) .path-pin::after {
+  animation: none;
+  opacity: 1;
+}
 }

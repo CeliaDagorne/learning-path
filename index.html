@@ -9,14 +9,14 @@
     html { background: #ebebeb; }
     body { margin: 0; }
   </style>
-  <link rel="stylesheet" href="path.css?v=7">
-  <script defer src="path.js?v=6"></script>
+  <link rel="stylesheet" href="path.css?v=8">
 </head>
 <body>
 <!--
   Journey block. Keep class="journey" and data-journey.
+  This version is HTML and CSS only. Do not add path.js.
 -->
-<main class="journey" data-journey style="height: 90vh; overflow-y: auto; --n: 8; margin: 4vh auto; border-radius: 20px;" aria-labelledby="journey-titel">
+<main class="journey" data-journey style="height: 90vh; overflow-y: auto; margin: 4vh auto; border-radius: 20px;" aria-labelledby="journey-titel">
 
   <div class="path-sky">
     <div class="path-scene" aria-hidden="true">
@@ -35,11 +35,6 @@
 
   <div class="path-sea">
       <div class="path-stage">
-
-        <svg class="path-route" aria-hidden="true" focusable="false">
-          <path class="path-route-top" d="M446 520.5C446 676.3 325 607.46 325 763.26C325 862.22 505 823.91 505 922.87C505 1021.83 327.12 983.52 327.12 1082.48C327.12 1181.44 502.88 1143.13 502.88 1242.09C502.88 1347.43 453.12 1306.66 453.12 1412L453 1578.5"/>
-          <path class="path-route-bottom" d="M453 1578.5C453 1680.2 404 1630.3 404 1732C404 1806.4 436 1777.6 436 1852C436 1926.4 404 1897.6 404 1972C404 2046.4 436 2017.6 436 2092C436 2166.4 404 2137.6 404 2212C404 2286.4 436 2257.6 436 2332C436 2406.4 404 2377.6 404 2452C404 2526.4 436 2497.6 436 2572C436 2733.8 420 2671.2 420 2833"/>
-        </svg>
 
         <div class="path-shallow">
         <h2 class="path-label path-label--hints" id="journey-hinweise">So läuft das Training ab</h2>
@@ -83,8 +78,8 @@
         <div class="path-deep">
         <h2 class="path-label path-label--stations" id="journey-lektionen">Ihre Lektionen</h2>
         <ol class="path-stations" aria-labelledby="journey-lektionen">
-          <!-- Loop lessons here. One li.path-station per lesson. The script reads this list once, when the page loads. -->
-          <li id="lesson-1" tabindex="-1" class="path-item path-station" style="--i:0">
+          <!-- One li.path-station per lesson. -->
+          <li id="lesson-1" tabindex="-1" class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe02_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -94,7 +89,7 @@
               </div>
             </a>
           </li>
-          <li class="path-item path-station" style="--i:1">
+          <li class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe03_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -104,7 +99,7 @@
               </div>
             </a>
           </li>
-          <li class="path-item path-station" style="--i:2">
+          <li class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe04_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -114,7 +109,7 @@
               </div>
             </a>
           </li>
-          <li class="path-item path-station" style="--i:3">
+          <li class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe08_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -124,7 +119,7 @@
               </div>
             </a>
           </li>
-          <li class="path-item path-station" style="--i:4">
+          <li class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe05_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -134,7 +129,7 @@
               </div>
             </a>
           </li>
-          <li class="path-item path-station" style="--i:5">
+          <li class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe06_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -144,7 +139,7 @@
               </div>
             </a>
           </li>
-          <li class="path-item path-station" style="--i:6">
+          <li class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/vbe07_00_02_2x.webp" alt="" width="56" height="56"></span>
@@ -154,7 +149,7 @@
               </div>
             </a>
           </li>
-          <li class="path-item path-station" style="--i:7">
+          <li class="path-item path-station">
             <span class="path-pin" aria-hidden="true"></span>
             <a class="path-card path-reveal" href="#">
               <span class="path-thumb"><img src="assets/finaltestthumb.webp" alt="" width="56" height="56"></span>
@@ -170,7 +165,6 @@
         <a class="path-start button" href="#lesson-1">Lernreise starten</a>
         </div>
 
-        <span class="path-marker" aria-hidden="true" style="transform:translate(404px,1732px)"></span>
       </div>
       <img class="path-seabed" src="assets/seabed.svg" alt="" aria-hidden="true">
   </div>
